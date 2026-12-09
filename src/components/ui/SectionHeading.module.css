@@ -1,0 +1,38 @@
+.wrapper {
+  max-width: 46rem;
+}
+
+.centered {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-accent-accessible);
+}
+
+.eyebrowInverse {
+  color: var(--color-accent-light);
+}
+
+.heading {
+  margin-top: 0.6rem;
+  font-size: var(--text-section);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+}
+
+.lead {
+  margin-top: 0.9rem;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.leadInverse {
+  color: var(--color-secondary);
+}

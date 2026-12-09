@@ -1,0 +1,180 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inner {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: 0.75rem var(--gutter);
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.logo {
+  height: 46px;
+  width: auto;
+}
+
+.brandText {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 3.8vw, 1.35rem);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+
+.desktopNav {
+  display: none;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.navLink {
+  font-size: var(--text-nav);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  padding-block: 0.4rem;
+  transition: color 180ms ease;
+}
+
+.navLink:hover,
+.navLinkActive {
+  color: var(--color-text-primary);
+}
+
+.navLinkActive {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--color-accent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.desktopBook {
+  display: none;
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  transition: background-color 180ms ease;
+}
+
+.iconBtn:hover {
+  background-color: var(--color-secondary-soft);
+}
+
+.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.drawerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: 1.5rem var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.drawerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawerBrand {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  color: var(--color-text-inverse);
+}
+
+.drawerClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid rgba(250, 249, 245, 0.25);
+  color: var(--color-text-inverse);
+}
+
+.drawerNav {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 2rem;
+}
+
+.drawerLink {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  padding-block: 0.35rem;
+  color: var(--color-text-inverse);
+}
+
+.drawerLink:hover {
+  color: var(--color-accent-light);
+}
+
+.drawerFooter {
+  border-top: 1px solid rgba(250, 249, 245, 0.2);
+  padding-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--color-secondary);
+}
+
+@media (min-width: 1024px) {
+  .desktopNav {
+    display: flex;
+  }
+
+  .desktopBook {
+    display: inline-flex;
+  }
+
+  .menuBtn {
+    display: none;
+  }
+}

@@ -1,0 +1,536 @@
+.section {
+  position: relative;
+  background-color: var(--color-bg, #f2eee8);
+  color: var(--color-text-primary, #12241e);
+  font-family: var(--font-sans);
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-bottom: calc(
+    clamp(3.4rem, 12vw, 7.5rem) + clamp(52px, 13vw, 150px) * 0.85
+  );
+  overflow-x: clip;
+}
+
+/* Top Bowl Curve */
+.curveTop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: -1px;
+  z-index: 1;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.curveSvg {
+  display: block;
+  width: 100%;
+  height: clamp(52px, 13vw, 150px);
+  fill: var(--color-bg, #f2eee8);
+}
+
+/* Botanical Watermarks */
+.wm {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  width: clamp(280px, 50vw, 880px);
+  aspect-ratio: 700 / 420;
+  background: url('/images/legacy/watermark.svg') no-repeat center / contain;
+  opacity: 0.085;
+}
+
+.wmTr {
+  top: -5%;
+  right: -12%;
+}
+
+.wmBl {
+  bottom: -6%;
+  left: -12%;
+  transform: scaleX(-1);
+}
+
+/* Pin Stage */
+.pinStage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.headerWrap {
+  width: 100%;
+  max-width: var(--container-max, 1360px);
+  margin-inline: auto;
+  padding-inline: var(--gutter, clamp(1.25rem, 5vw, 4.5rem));
+  margin-bottom: clamp(1.5rem, 3.5vw, 2.75rem);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2.5rem;
+  padding-bottom: clamp(1.15rem, 2.5vw, 1.75rem);
+  border-bottom: 1px solid var(--color-border, rgba(18, 36, 30, 0.14));
+}
+
+.headerText {
+  max-width: 620px;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-section, clamp(2.15rem, 4.2vw, 3.5rem));
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display, -0.015em);
+  color: var(--color-primary, #17291e);
+}
+
+.heading em {
+  font-style: italic;
+  color: var(--color-primary-hover, #284b39);
+}
+
+.lede {
+  margin: 0.75rem 0 0;
+  max-width: 58ch;
+  font-size: var(--text-body, clamp(0.95rem, 1.1vw, 1.02rem));
+  line-height: var(--leading-body, 1.68);
+  color: var(--color-text-secondary, #4e5c52);
+}
+
+.headerControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+}
+
+.viewAllLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-primary, #17291e);
+  text-decoration: none;
+  padding-block: 0.25rem;
+}
+
+.viewAllLink svg {
+  width: 44px;
+  height: 11px;
+  flex: 0 0 auto;
+  transition: transform 0.35s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.viewAllLink:hover svg {
+  transform: translateX(6px);
+}
+
+.viewAllLink:focus-visible {
+  outline: 2px solid var(--color-accent-accessible, #6b4f1d);
+  outline-offset: 4px;
+}
+
+.progressWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.progressCount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-text-secondary, #4e5c52);
+}
+
+.progressCurrent {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--color-primary, #17291e);
+}
+
+.progressSep {
+  opacity: 0.5;
+}
+
+.progressTrack {
+  width: clamp(110px, 14vw, 180px);
+  height: 2px;
+  background: rgba(18, 36, 30, 0.16);
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.progressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent, #a98a4a);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* Horizontal Scroll Track */
+.trackViewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  padding-inline: var(--gutter, clamp(1.25rem, 5vw, 4.5rem));
+  width: max-content;
+  will-change: transform;
+}
+
+/* Luxury Lookbook Card */
+.card {
+  flex: 0 0 clamp(340px, 72vw, 900px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.8vw, 2.5rem);
+  align-items: center;
+  padding: clamp(1rem, 2vw, 1.65rem);
+  background: var(--color-surface, #faf9f5);
+  border: 1px solid rgba(18, 36, 30, 0.12);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card, 0 12px 32px -18px rgba(18, 36, 30, 0.22));
+}
+
+.cardMedia {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-secondary, #cfd3bd);
+}
+
+.cardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.indexBadge {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(23, 41, 30, 0.88);
+  color: var(--color-text-inverse, #faf9f5);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(6px);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.65rem;
+  font-size: var(--text-eyebrow, 0.72rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--color-accent-accessible, #6b4f1d);
+}
+
+.kickerDash {
+  margin-inline: 0.15rem;
+  opacity: 0.7;
+}
+
+.cardTitle {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-card, clamp(1.5rem, 2.2vw, 2rem));
+  line-height: 1.12;
+  color: var(--color-primary, #17291e);
+}
+
+.cardText {
+  margin: 0 0 1.15rem;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--color-text-secondary, #4e5c52);
+}
+
+.specList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0 0 1.4rem;
+  padding: 0.75rem 0;
+  width: 100%;
+  border-top: 1px solid rgba(18, 36, 30, 0.12);
+  border-bottom: 1px solid rgba(18, 36, 30, 0.12);
+  font-size: 0.84rem;
+  color: var(--color-text-secondary, #4e5c52);
+}
+
+.specList strong {
+  font-weight: 600;
+  color: var(--color-primary, #17291e);
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.detailsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-primary, #17291e);
+  text-decoration: none;
+  padding-block: 0.35rem;
+}
+
+.detailsLink svg {
+  width: 24px;
+  height: 10px;
+  flex: 0 0 auto;
+  transition: transform 0.3s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.detailsLink:hover svg {
+  transform: translateX(5px);
+}
+
+.detailsLink:focus-visible {
+  outline: 2px solid var(--color-accent-accessible, #6b4f1d);
+  outline-offset: 3px;
+}
+
+.bookBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 1.45rem;
+  border-radius: var(--radius-pill, 9999px);
+  border: 1px solid var(--color-primary, #17291e);
+  background: transparent;
+  color: var(--color-primary, #17291e);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    color 0.28s ease;
+}
+
+.bookBtn:hover {
+  background: var(--color-primary, #17291e);
+  color: var(--color-text-inverse, #faf9f5);
+}
+
+.bookBtn:focus-visible {
+  outline: 2px solid var(--color-accent-accessible, #6b4f1d);
+  outline-offset: 3px;
+}
+
+/* Desktop Pinned Viewport Fit */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .pinStage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(1.75rem, 3.5vh, 3rem);
+  }
+}
+
+/* Mobile Scroll Eyebrow (hidden on desktop) */
+.mobileScrollHint {
+  display: none;
+}
+
+/* Mobile (< 768px) Horizontal Scroll Carousel */
+@media (max-width: 767px) {
+  .headerControls {
+    align-items: flex-start;
+  }
+
+  .progressWrap {
+    display: none;
+  }
+
+  .mobileScrollHint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 1.1rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent-accessible, #6b4f1d);
+  }
+
+  .mobileScrollArrow {
+    display: inline-block;
+    font-size: 0.88rem;
+    line-height: 1;
+  }
+
+  .trackViewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-inline: var(--gutter, 1.25rem);
+    padding-bottom: 0.5rem;
+  }
+
+  .trackViewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: max-content;
+    padding-inline: 0;
+    gap: 1.15rem;
+    will-change: auto;
+  }
+
+  .card {
+    flex: 0 0 84vw;
+    width: 84vw;
+    max-width: 340px;
+    scroll-snap-align: start;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+    align-content: start;
+    gap: 0.95rem;
+    padding: 1rem;
+  }
+
+  .cardMedia {
+    aspect-ratio: 4 / 3;
+  }
+
+  .cardBody {
+    height: 100%;
+    align-items: flex-start;
+  }
+
+  .kicker {
+    margin: 0 0 0.4rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+  }
+
+  .cardTitle {
+    margin: 0 0 0.45rem;
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+
+  .cardText {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .specList {
+    margin: auto 0 0.9rem;
+    padding: 0.65rem 0;
+    gap: 0.4rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .ctaRow {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .bookBtn {
+    padding: 0.65rem 1.15rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* Reduced Motion Vertical Stack */
+@media (prefers-reduced-motion: reduce) {
+  .progressWrap {
+    display: none;
+  }
+
+  .trackViewport {
+    overflow: visible;
+  }
+
+  .track {
+    width: 100%;
+    max-width: var(--container-max, 1360px);
+    margin-inline: auto;
+    flex-direction: column;
+    gap: 1.75rem;
+    will-change: auto;
+  }
+
+  .card {
+    flex: none;
+    width: 100%;
+  }
+
+  .viewAllLink svg,
+  .detailsLink svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+}

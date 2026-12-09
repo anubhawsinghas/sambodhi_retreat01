@@ -1,0 +1,72 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--color-secondary-soft);
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 400ms var(--ease-editorial);
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.75rem;
+}
+
+.location {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-accent-accessible);
+}
+
+.title {
+  margin-top: 0.5rem;
+  font-size: var(--text-card);
+  line-height: var(--leading-heading);
+}
+
+.tagline {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  margin-top: 0.9rem;
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-warning);
+}
+
+.actions {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

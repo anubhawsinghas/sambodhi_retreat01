@@ -1,3 +1,38 @@
+# v12.0 — Next.js Multi-Property Platform, Editorial Redesign & Self-Hosted Fonts
+
+Complete migration and redesign of the Sambodhi Retreat website on Next.js 15 App Router (`src/app/`), unifying the main landing page (`/`), property estates (`/bodhgaya` & `/dhanbad`), shared editorial/legal pages, interactive dining menu, and booking flow.
+
+## Architecture & Platform
+- **Multi-Property Next.js App Router:** Migrated from static Python-generated HTML (`build.py` and root `.html` files removed) to TypeScript + React 19 + CSS Modules across `/`, `/bodhgaya/*`, `/dhanbad/*`, `/about`, `/blog`, `/blog/[slug]`, `/contact`, `/book`, `/privacy-policy`, `/terms`, and `/cancellation-and-refunds`.
+- **Self-Hosted Typography:** Downloaded `Cormorant Garamond` (`400`, `500`, `600`, normal & italic) and `Manrope` (`400`, `500`, `600`, `700`) `.woff2` files into `src/app/fonts/` and switched `src/app/layout.tsx` from `next/font/google` to `next/font/local`.
+- **Smooth Scrolling & Custom Cursor:** Replaced GSAP `scrollTo` with **Lenis** in `SiteMotionController`, synchronized with GSAP `ScrollTrigger`. Added `CustomCursor` with click firework bursts, gallery `VIEW` badge (`data-cursor="view"`), and glassmorphic showcase labels restricted to explicit `data-cursor-label` targets.
+
+## Main Landing Page (`/`)
+- **Transparent Scroll-Aligned Header (`HomeNav`):** Matches `/bodhgaya` and `/dhanbad` — centered logo at top that smoothly slides left via GSAP ScrollTrigger on scroll, with `elementsFromPoint` luminance detection switching between light (`/images/logo.webp`) and dark (`/images/logo-landing.webp`) logo variants.
+- **Hero & Section Flow:** Adjusted hero height (`100svh + 48px`) and bottom content padding so the hero copy and CTA stay inside the initial viewport and the curved Story transition reveals cleanly on scroll.
+- **Editorial Redesign:** Redesigned the Story (`01 — About Us`), deep forest-green Destinations (`02 — Our Locations` with verified Bodhgaya & Dhanbad summaries), and Contact (`03 — Get in Touch`) sections below the hero.
+
+## Property Estates (`/bodhgaya` & `/dhanbad`)
+- **Pinned Desktop Storytelling & Mobile Carousels:**
+  - `AmenitiesSection`: Pinned GSAP ScrollTrigger storytelling on desktop; touch-friendly horizontal scroll-snap carousel on mobile (`< 768px`) with in-card eyebrow badges and a centered `Discover` CTA.
+  - `AccommodationsScrollSection`: Horizontal GSAP ScrollTrigger lookbook on desktop; aligned horizontal scroll-snap carousel with `"Swipe to explore →"` indicator on mobile.
+  - `DiningSection`: Arch-framed stage + interactive hairline-ruled ledger on desktop; header-first horizontal arch-card carousel on mobile.
+  - `VenuesSection`: Scroll-triggered showcase on desktop with fallback grid on mobile/reduced-motion.
+- **Gallery (`GallerySection`):** Ordered 11-tile (`01 → 11`) sequential bento grid on both desktop (3-column) and mobile (2-column), removing `grid-auto-flow: dense` so visual numbering stays sequential.
+- **Hero Fixes:** Added `object-fit: cover` on `.heroSlide img` to prevent horizontal squishing on mobile and updated `.heroCenter` opacity to track full hero scroll progress (`--hero-exit`).
+
+## Inner Pages, Live Menu & Dhanbad Data
+- **Editorial Inner Pages:** Built `EditorialPageShell` with transparent luminance-aware header contrast and redesigned `/about`, `/blog` (updated hero image to `/images/legacy/stay_ground2.webp`), `/blog/[slug]`, `/contact`, `/book`, `/privacy-policy`, `/terms`, `/cancellation-and-refunds`, and all `/bodhgaya/*` and `/dhanbad/*` subpages.
+- **On-Site Live Menu (`LiveMenuClient`):** Replaced external Glide menu links with independent `/bodhgaya/dining/menu` and `/dhanbad/dining/menu` pages backed by `src/data/dining/live-menu.ts` and local dish images in `public/images/menu-images/`.
+- **Dhanbad Estate Integration:** Populated verified Dhanbad details and converted WebP assets in `src/data/properties/dhanbad.ts`, `src/data/properties/legacy-home.ts`, and `public/images/dhanbad/`.
+
+## Cleanup & Verification
+- Removed obsolete static-site files/folders (`*.html`, `build.py`, `assets/`, `tools/`, `accom_home.png`, `New_img/`, `sambodhi_retreat_dhanbaad/`, `docs/`, `debug.log`, `test-results/`) and unused components/styles (`HomeSmoothScroll.tsx`, `LegacyAccommodationsClient.tsx`, `shared-pages.module.css`).
+- Updated `README.md` with current architecture, project tree, routes, and scripts.
+- Verified with `npm run typecheck`, `npm run lint`, `npm test` (7 files, 31 tests), `npm run test:contracts` (3/3 tests), and `npm run build` (49/49 static pages).
+
+---
+
 # v11.1 — animation-check.html
 
 No change to the site. One standalone diagnostic page added at the project

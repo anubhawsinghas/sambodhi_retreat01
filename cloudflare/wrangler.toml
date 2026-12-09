@@ -1,0 +1,14 @@
+name = "sambodhi-booking-api"
+main = "src/worker.ts"
+compatibility_date = "2025-05-01"
+
+# Create the D1 database with:
+#   npx wrangler d1 create sambodhi-bookings
+# Then replace database_id below with the ID returned by Wrangler,
+# and apply migrations with:
+#   npx wrangler d1 migrations apply sambodhi-bookings --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "sambodhi-bookings"
+database_id = "563aff8a-8241-4319-baa3-4a23069a8ed4"
+migrations_dir = "migrations"

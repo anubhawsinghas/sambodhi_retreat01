@@ -1,0 +1,355 @@
+.section {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    var(--color-bg, #f2eee8) 0%,
+    var(--color-surface, #faf9f5) 48%,
+    var(--color-bg, #f2eee8) 100%
+  );
+  color: var(--color-text-primary, #12241e);
+  padding: clamp(4rem, 8.5vw, 7.5rem) var(--gutter, clamp(1.25rem, 5vw, 4.5rem));
+  overflow: hidden;
+}
+
+.container {
+  max-width: var(--container-max, 1360px);
+  margin: 0 auto;
+}
+
+/* Top Eyebrow Bar (Tengile MalaMala inspired) */
+.eyebrowBar {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+  margin-bottom: clamp(2.5rem, 5.5vw, 4.5rem);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-family: var(--font-sans, sans-serif);
+  font-size: var(--text-eyebrow, 0.72rem);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow, 0.18em);
+  text-transform: uppercase;
+  color: var(--color-text-primary, #12241e);
+  white-space: nowrap;
+}
+
+.eyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-accent, #a98a4a);
+  flex-shrink: 0;
+}
+
+.eyebrowRule {
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-border, rgba(18, 36, 30, 0.14));
+}
+
+.propertyStamp {
+  margin: 0;
+  font-family: var(--font-sans, sans-serif);
+  font-size: var(--text-eyebrow, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #4e5c52);
+  white-space: nowrap;
+}
+
+/* Asymmetric 2-Column Story Rows (Casa Momo inspired) */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(2.25rem, 6vw, 6.25rem);
+  align-items: center;
+}
+
+.rowReversed {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+.copyCol {
+  position: relative;
+  z-index: 2;
+  max-width: 36rem;
+}
+
+.mediaCol {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+/* Subtle Architectural Watermark */
+.watermark {
+  display: block;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(3rem, 7vw, 5.75rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(18, 36, 30, 0.11);
+  margin-bottom: -0.55em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.rowEyebrow {
+  margin-bottom: 1rem;
+}
+
+/* Editorial Display Heading */
+.heading {
+  position: relative;
+  margin: 0 0 clamp(1.1rem, 2.4vw, 1.75rem);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: var(--text-section, clamp(2.15rem, 4.2vw, 3.5rem));
+  font-weight: 400;
+  line-height: var(--leading-display, 1.04);
+  letter-spacing: var(--tracking-display, -0.015em);
+  color: var(--color-text-primary, #12241e);
+}
+
+.headingLead {
+  display: inline;
+}
+
+.headingEm {
+  display: inline;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-primary-hover, #284b39);
+}
+
+/* Editorial Lede & Body Copy */
+.lede {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.22rem, 1.7vw, 1.48rem);
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--color-text-primary, #12241e);
+}
+
+.bodyGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.body {
+  margin: 0;
+  font-family: var(--font-sans, sans-serif);
+  font-size: var(--text-body, clamp(0.95rem, 1.1vw, 1.02rem));
+  font-weight: 400;
+  line-height: var(--leading-body, 1.68);
+  color: var(--color-text-secondary, #4e5c52);
+}
+
+/* Arch-Topped Photography Frame (Casa Momo signature) */
+.archFrame {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  padding-top: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.archFrameAlt {
+  padding-top: 0.75rem;
+  padding-right: 0;
+  padding-left: 0.75rem;
+}
+
+.archBackdrop,
+.archBackdropAlt {
+  position: absolute;
+  top: 0;
+  bottom: 0.75rem;
+  border-radius: 999px 999px var(--radius-card, 10px) var(--radius-card, 10px);
+  border: 1px solid rgba(169, 138, 74, 0.38);
+  background-color: var(--color-surface, #faf9f5);
+  pointer-events: none;
+}
+
+.archBackdrop {
+  left: 0.75rem;
+  right: 0;
+}
+
+.archBackdropAlt {
+  left: 0;
+  right: 0.75rem;
+  background-color: var(--color-bg, #f2eee8);
+}
+
+.archMedia {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px 999px var(--radius-card, 10px) var(--radius-card, 10px);
+  background: linear-gradient(145deg, var(--color-secondary, #cfd3bd), var(--color-primary, #17291e));
+  box-shadow: var(--shadow-card, 0 12px 32px -18px rgba(18, 36, 30, 0.22));
+}
+
+.archImage {
+  object-fit: cover;
+  transition: transform 0.85s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.archFrame:hover .archImage {
+  transform: scale(1.03);
+}
+
+/* Row Divider */
+.rowDivider {
+  width: 100%;
+  height: 1px;
+  margin: clamp(3.5rem, 8vw, 6.5rem) 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-border, rgba(18, 36, 30, 0.14)) 18%,
+    var(--color-border, rgba(18, 36, 30, 0.14)) 82%,
+    transparent 100%
+  );
+}
+
+/* Split-Box CTA Button [label] [->] (Tengile MalaMala inspired) */
+.ctaWrap {
+  margin-top: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.splitCta {
+  display: inline-flex;
+  align-items: stretch;
+  text-decoration: none;
+  border: 1px solid var(--color-primary, #17291e);
+  background-color: var(--color-surface, #faf9f5);
+  color: var(--color-primary, #17291e);
+  border-radius: 2px;
+  overflow: hidden;
+  transition:
+    background-color 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1)),
+    color 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.splitCtaLabel {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--font-sans, sans-serif);
+  font-size: var(--text-button-sm, 0.8125rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.splitCtaIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  border-left: 1px solid rgba(23, 41, 30, 0.22);
+  background-color: rgba(207, 211, 189, 0.22);
+  transition:
+    background-color 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1)),
+    color 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.splitCtaArrow {
+  width: 16px;
+  height: auto;
+  transition: transform 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.splitCta:hover {
+  background-color: var(--color-primary, #17291e);
+  color: var(--color-text-inverse, #faf9f5);
+  border-color: var(--color-primary, #17291e);
+}
+
+.splitCta:hover .splitCtaIcon {
+  background-color: var(--color-primary-hover, #284b39);
+  border-left-color: rgba(250, 249, 245, 0.22);
+  color: var(--color-accent-light, #c6a667);
+}
+
+.splitCta:hover .splitCtaArrow {
+  transform: translateX(3px);
+}
+
+.splitCta:focus-visible {
+  outline: 2px solid var(--color-primary, #17291e);
+  outline-offset: 3px;
+}
+
+/* Responsive Layout */
+@media (max-width: 900px) {
+  .eyebrowBar {
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .propertyStamp {
+    width: 100%;
+    order: 3;
+  }
+
+  .row,
+  .rowReversed {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .mediaCol {
+    order: 1;
+  }
+
+  .copyCol {
+    order: 2;
+    max-width: none;
+  }
+
+  .archFrame,
+  .archFrameAlt {
+    max-width: 420px;
+  }
+
+  .watermark {
+    font-size: clamp(2.4rem, 11vw, 3.6rem);
+    margin-bottom: -0.4em;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .archImage,
+  .splitCta,
+  .splitCtaIcon,
+  .splitCtaArrow {
+    transition: none;
+  }
+
+  .archFrame:hover .archImage,
+  .splitCta:hover .splitCtaArrow {
+    transform: none;
+  }
+}
