@@ -1,0 +1,52 @@
+:root {
+  /* Approved Sambodhi Retreat semantic color tokens */
+  --color-primary: #17291e;
+  --color-primary-hover: #284b39;
+  --color-secondary: #cfd3bd;
+  --color-secondary-soft: #dde0cf;
+  --color-accent: #a98a4a;
+  --color-accent-accessible: #6b4f1d;
+  --color-accent-light: #c6a667;
+  --color-bg: #f2eee8;
+  --color-surface: #faf9f5;
+  --color-surface-alt: #fbfaf7;
+  --color-text-primary: #12241e;
+  --color-text-secondary: #4e5c52;
+  --color-text-inverse: #faf9f5;
+  --color-border: rgba(18, 36, 30, 0.14);
+  --color-success: #2e6b47;
+  --color-warning: #6b4f1d;
+  --color-error: #9e2a2b;
+
+  /* Typography tokens (Cormorant Garamond + Manrope; Gravitas strictly excluded) */
+  --font-display: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-manrope), -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Responsive typography scale (desktop target: hero 76-96px, section 48-64px, sub 36-44px, card 30-36px, body 15-17px) */
+  --text-hero: clamp(2.85rem, 6.2vw, 5.5rem);
+  --text-section: clamp(2.15rem, 4.2vw, 3.5rem);
+  --text-subsection: clamp(1.85rem, 3vw, 2.5rem);
+  --text-card: clamp(1.5rem, 2.2vw, 2rem);
+  --text-body: clamp(0.95rem, 1.1vw, 1.02rem);
+  --text-nav: 0.875rem;
+  --text-button: 0.875rem;
+  --text-button-sm: 0.8125rem;
+  --text-eyebrow: 0.72rem;
+
+  --leading-display: 1.04;
+  --leading-heading: 1.1;
+  --leading-body: 1.68;
+  --tracking-display: -0.015em;
+  --tracking-eyebrow: 0.18em;
+
+  /* Layout & spacing tokens */
+  --container-max: 1360px;
+  --container-narrow: 880px;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --section-py: clamp(3.5rem, 9vw, 7.5rem);
+  --radius-card: 10px;
+  --radius-input: 6px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 12px 32px -18px rgba(18, 36, 30, 0.22);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+}

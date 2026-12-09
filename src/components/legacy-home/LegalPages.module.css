@@ -1,0 +1,269 @@
+.lightSection {
+  position: relative;
+  padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8.5rem);
+  background-color: #f2eee8;
+  color: #12241e;
+}
+
+.sageSection {
+  position: relative;
+  padding: clamp(5.5rem, 9vw, 8.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8.5rem);
+  background-color: #cfd3bd;
+  color: #12241e;
+}
+
+.greenSection {
+  position: relative;
+  padding: clamp(5.5rem, 9vw, 8.5rem) clamp(1.25rem, 4vw, 3.5rem);
+  background-color: #17291e;
+  color: #faf9f5;
+}
+
+.wrap {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.curveTop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  line-height: 0;
+  pointer-events: none;
+  transform: rotate(180deg);
+}
+
+.curveTop svg {
+  width: 100%;
+  height: clamp(36px, 5vw, 68px);
+  display: block;
+}
+
+.curveCream path {
+  fill: #f2eee8;
+}
+
+.curveSage path {
+  fill: #cfd3bd;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a98a4a;
+  margin: 0 0 0.85rem;
+}
+
+.greenSection .eyebrow {
+  color: #c6a667;
+}
+
+.eyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.heading {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+  font-weight: 400;
+  line-height: 1.06;
+  color: #12241e;
+}
+
+.heading em {
+  font-style: italic;
+  color: #284b39;
+}
+
+.greenSection .heading {
+  color: #faf9f5;
+}
+
+.greenSection .heading em {
+  color: #c6a667;
+}
+
+.noticeCard {
+  padding: 1.35rem 1.65rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(169, 138, 74, 0.45);
+  background-color: #faf9f5;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: #284b39;
+  margin-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
+}
+
+.clausesGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 820px) {
+  .clausesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.clauseCard {
+  padding: clamp(1.5rem, 3vw, 2.2rem);
+  border-radius: 1rem;
+  border: 1px solid rgba(18, 36, 30, 0.14);
+  background-color: #faf9f5;
+}
+
+.clauseNum {
+  display: block;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.45rem;
+  font-style: italic;
+  color: #a98a4a;
+  margin-bottom: 0.65rem;
+}
+
+.clauseTitle {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  color: #12241e;
+}
+
+.clauseBody {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: #4e5c52;
+}
+
+.clauseBody a {
+  color: #17291e;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(23, 41, 30, 0.3);
+}
+
+.clauseBody a:hover {
+  color: #a98a4a;
+  border-bottom-color: #a98a4a;
+}
+
+/* Sage Desks Band */
+.desksGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 820px) {
+  .desksGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.deskCard {
+  padding: clamp(1.5rem, 3vw, 2.1rem);
+  border-radius: 1rem;
+  border: 1px solid rgba(18, 36, 30, 0.16);
+  background-color: rgba(242, 238, 232, 0.6);
+}
+
+.deskName {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.65rem;
+  font-weight: 500;
+  color: #12241e;
+}
+
+.deskMeta {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: #284b39;
+}
+
+.deskMeta a {
+  color: #12241e;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(18, 36, 30, 0.28);
+}
+
+/* Green Policy Links Band */
+.centerBand {
+  text-align: center;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.greenBody {
+  margin: 0 auto 2rem;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: rgba(250, 249, 245, 0.82);
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.btnGold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  background-color: #c6a667;
+  color: #17291e;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btnGold:hover {
+  background-color: #d6ba82;
+}
+
+.btnGold svg {
+  width: 15px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.btnLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 249, 245, 0.35);
+  color: #faf9f5;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btnLight:hover {
+  background-color: #faf9f5;
+  color: #17291e;
+}

@@ -1,0 +1,101 @@
+.section {
+  padding-block: var(--section-py);
+}
+
+.sectionSurface {
+  background-color: var(--color-surface);
+}
+
+.container {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.split {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+}
+
+.contactList {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.contactItem {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.contactLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-accent-accessible);
+}
+
+.actions {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.cardsGrid {
+  margin-top: 2.25rem;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 680px) {
+  .cardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.cardTitle {
+  font-size: var(--text-card);
+  line-height: 1.15;
+}
+
+.cardText {
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.noticeWrap {
+  margin-top: 1.5rem;
+}
+
+.galleryWrap {
+  margin-top: 2.5rem;
+}

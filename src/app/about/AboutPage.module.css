@@ -1,0 +1,393 @@
+.introSection {
+  position: relative;
+  padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5rem, 9vw, 8rem);
+  background-color: #f2eee8;
+  color: #12241e;
+}
+
+.wrap {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.introGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .introGrid {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+}
+
+.collage {
+  position: relative;
+  padding-bottom: 3rem;
+}
+
+.mainFrame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  width: 86%;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(18, 36, 30, 0.12);
+  background-color: #17291e;
+}
+
+.insetFrame {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  border: 4px solid #f2eee8;
+  box-shadow: 0 20px 48px rgba(18, 36, 30, 0.18);
+  background-color: #17291e;
+}
+
+.coverImg {
+  object-fit: cover;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a98a4a;
+  margin: 0 0 1rem;
+}
+
+.eyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #a98a4a;
+}
+
+.heading {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: #12241e;
+}
+
+.heading em {
+  font-style: italic;
+  color: #284b39;
+}
+
+.lede {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  line-height: 1.45;
+  color: #284b39;
+}
+
+.body {
+  margin: 0 0 1.1rem;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: #4e5c52;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  background-color: #17291e;
+  color: #faf9f5;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.btnPrimary svg,
+.btnLight svg {
+  width: 16px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.btnPrimary:hover {
+  background-color: #284b39;
+  transform: translateY(-1px);
+}
+
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 36, 30, 0.28);
+  color: #12241e;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.btnGhost:hover {
+  border-color: #17291e;
+  background-color: rgba(18, 36, 30, 0.06);
+}
+
+/* Sage Pillars Band */
+.pillarsSection {
+  position: relative;
+  background-color: #cfd3bd;
+  color: #12241e;
+  padding: clamp(5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 3.5rem) clamp(6rem, 10vw, 9rem);
+}
+
+.curveTop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  line-height: 0;
+  pointer-events: none;
+  transform: rotate(180deg);
+}
+
+.curveTop svg {
+  width: 100%;
+  height: clamp(36px, 5vw, 68px);
+  display: block;
+}
+
+.curveCream path {
+  fill: #f2eee8;
+}
+
+.pillarsHeader {
+  max-width: 44rem;
+  margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.pillarsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid rgba(18, 36, 30, 0.18);
+  border-left: 1px solid rgba(18, 36, 30, 0.18);
+}
+
+@media (min-width: 720px) {
+  .pillarsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .pillarsGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.pillarCard {
+  padding: 2rem 1.75rem;
+  border-right: 1px solid rgba(18, 36, 30, 0.18);
+  border-bottom: 1px solid rgba(18, 36, 30, 0.18);
+  background-color: rgba(242, 238, 232, 0.35);
+}
+
+.pillarNum {
+  display: block;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.5rem;
+  font-style: italic;
+  color: #a98a4a;
+  margin-bottom: 0.9rem;
+}
+
+.pillarTitle {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #12241e;
+}
+
+.pillarCopy {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: #38463c;
+}
+
+/* Forest Green Destinations Band */
+.destSection {
+  position: relative;
+  background-color: #17291e;
+  color: #faf9f5;
+  padding: clamp(5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8rem);
+}
+
+.curveSage path {
+  fill: #cfd3bd;
+}
+
+.destHeader {
+  max-width: 44rem;
+  margin-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+.destHeading {
+  margin: 0 0 1rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.06;
+  color: #faf9f5;
+}
+
+.destHeading em {
+  font-style: italic;
+  color: #c6a667;
+}
+
+.destGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+@media (min-width: 900px) {
+  .destGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.destCard {
+  border: 1px solid rgba(250, 249, 245, 0.14);
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: rgba(18, 36, 30, 0.65);
+  display: flex;
+  flex-direction: column;
+}
+
+.destMedia {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  overflow: hidden;
+}
+
+.destBody {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.destLoc {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c6a667;
+}
+
+.destTitle {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+  font-weight: 400;
+  color: #faf9f5;
+}
+
+.destDesc {
+  margin: 0 0 1.25rem;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: rgba(250, 249, 245, 0.82);
+}
+
+.destMeta {
+  margin: 0 0 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(250, 249, 245, 0.12);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: rgba(250, 249, 245, 0.72);
+}
+
+.destActions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.btnLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 249, 245, 0.35);
+  color: #faf9f5;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.btnLight:hover {
+  background-color: #faf9f5;
+  color: #17291e;
+}
+
+.btnGold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.45rem;
+  border-radius: 999px;
+  background-color: #c6a667;
+  color: #17291e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.25s ease;
+}
+
+.btnGold:hover {
+  background-color: #d6ba82;
+}

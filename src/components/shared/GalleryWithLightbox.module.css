@@ -1,0 +1,82 @@
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background-color: rgba(18, 36, 30, 0.92);
+  color: var(--color-text-inverse);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem var(--gutter);
+}
+
+.topBar {
+  position: absolute;
+  top: 1rem;
+  right: var(--gutter);
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.counter {
+  font-size: 0.875rem;
+  color: var(--color-secondary);
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid rgba(250, 249, 245, 0.3);
+  background-color: rgba(18, 36, 30, 0.65);
+  color: var(--color-text-inverse);
+}
+
+.stage {
+  position: relative;
+  width: min(1000px, 100%);
+  height: min(72vh, 640px);
+  margin-inline: auto;
+}
+
+.stageImg {
+  object-fit: contain;
+}
+
+.navRow {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.caption {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-secondary);
+  margin-top: 0.75rem;
+}

@@ -1,0 +1,48 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--color-secondary-soft);
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 400ms var(--ease-editorial);
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+.title {
+  font-size: var(--text-card);
+  line-height: 1.15;
+}
+
+.excerpt {
+  margin-top: 0.65rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  margin-top: auto;
+  padding-top: 1.1rem;
+}

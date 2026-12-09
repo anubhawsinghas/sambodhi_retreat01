@@ -1,0 +1,110 @@
+.hero {
+  position: relative;
+  min-height: clamp(540px, 78vh, 780px);
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  overflow: hidden;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(18, 36, 30, 0.88) 0%,
+    rgba(18, 36, 30, 0.56) 48%,
+    rgba(18, 36, 30, 0.34) 100%
+  );
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: clamp(3rem, 7vw, 5.5rem) var(--gutter);
+}
+
+.eyebrow {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-accent-light);
+}
+
+.title {
+  margin-top: 0.75rem;
+  max-width: 16ch;
+  font-size: var(--text-hero);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text-inverse);
+}
+
+.subtitle {
+  margin-top: 1.15rem;
+  max-width: 38rem;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  color: var(--color-secondary);
+}
+
+.actions {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.ctaSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(250, 249, 245, 0.45);
+  background-color: rgba(250, 249, 245, 0.08);
+  color: var(--color-text-inverse);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.ctaSecondary:hover {
+  background-color: rgba(250, 249, 245, 0.18);
+  border-color: var(--color-text-inverse);
+}
+
+.ctaPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 200ms ease;
+}
+
+.ctaPrimary:hover {
+  background-color: var(--color-accent-light);
+}

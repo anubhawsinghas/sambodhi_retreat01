@@ -1,0 +1,118 @@
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.formTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-subsection);
+  line-height: 1.15;
+  color: var(--color-text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fieldFull {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputIcon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.textareaIcon {
+  top: 0.9rem;
+  align-self: flex-start;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.68rem 0.9rem 0.68rem 2.45rem;
+  border-radius: var(--radius-input);
+  border: 1px solid rgba(18, 36, 30, 0.16);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background-color: #fff;
+}
+
+.textarea {
+  min-height: 112px;
+  padding-top: 0.78rem;
+  resize: vertical;
+}
+
+.error {
+  font-size: 0.8rem;
+  color: var(--color-error);
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.85rem 1.75rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--text-button);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  transition:
+    background-color 220ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+.submitBtn:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+.feedback {
+  font-size: 0.85rem;
+  color: var(--color-success);
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-input);
+  background-color: rgba(46, 107, 71, 0.08);
+  border: 1px solid rgba(46, 107, 71, 0.24);
+}

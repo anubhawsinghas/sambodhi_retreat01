@@ -1,0 +1,453 @@
+.showcaseSection {
+  position: relative;
+  padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8.5rem);
+  background-color: #f2eee8;
+  color: #12241e;
+}
+
+.wrap {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.headerRow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+@media (min-width: 960px) {
+  .headerRow {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a98a4a;
+  margin: 0 0 0.85rem;
+}
+
+.eyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #a98a4a;
+}
+
+.heading {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: #12241e;
+}
+
+.heading em {
+  font-style: italic;
+  color: #284b39;
+}
+
+.lede {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: #4e5c52;
+}
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.filterBtn {
+  padding: 0.65rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 36, 30, 0.22);
+  background-color: transparent;
+  color: #12241e;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.filterBtn:hover {
+  border-color: #17291e;
+}
+
+.filterBtnActive {
+  background-color: #17291e;
+  color: #faf9f5;
+  border-color: #17291e;
+}
+
+/* Featured Flagship Card */
+.featuredCard {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid rgba(18, 36, 30, 0.14);
+  background-color: #faf9f5;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+@media (min-width: 960px) {
+  .featuredCard {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.featuredMedia {
+  position: relative;
+  min-height: clamp(280px, 42vw, 460px);
+  overflow: hidden;
+  background-color: #17291e;
+}
+
+.featuredBody {
+  padding: clamp(1.75rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cardTitle {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.12;
+  color: #12241e;
+}
+
+.cardDesc {
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: #4e5c52;
+}
+
+.specsBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1rem 0;
+  margin-bottom: 1.5rem;
+  border-top: 1px solid rgba(18, 36, 30, 0.12);
+  border-bottom: 1px solid rgba(18, 36, 30, 0.12);
+  font-size: 0.84rem;
+  color: #284b39;
+}
+
+.specStrong {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: #12241e;
+  margin-right: 0.35rem;
+}
+
+/* 2-Column Editorial Grid */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+@media (min-width: 820px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(18, 36, 30, 0.14);
+  background-color: #faf9f5;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(18, 36, 30, 0.1);
+}
+
+.cardMedia {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  overflow: hidden;
+  background-color: #17291e;
+}
+
+.coverImg {
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.featuredMedia:hover .coverImg,
+.card:hover .coverImg {
+  transform: scale(1.04);
+}
+
+.cardBody {
+  padding: clamp(1.5rem, 3vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.cardTopMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.catTag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a98a4a;
+}
+
+.rateTag {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #17291e;
+}
+
+.actionsRow {
+  margin-top: auto;
+  padding-top: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.78rem 1.5rem;
+  border-radius: 999px;
+  background-color: #17291e;
+  color: #faf9f5;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.25s ease;
+}
+
+.btnPrimary:hover {
+  background-color: #284b39;
+}
+
+.btnPrimary svg {
+  width: 15px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 36, 30, 0.25);
+  color: #12241e;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.btnGhost:hover {
+  border-color: #17291e;
+  background-color: rgba(18, 36, 30, 0.05);
+}
+
+/* Sage Amenities Band */
+.amenitiesSection {
+  position: relative;
+  background-color: #cfd3bd;
+  color: #12241e;
+  padding: clamp(5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8.5rem);
+}
+
+.curveTop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  line-height: 0;
+  pointer-events: none;
+  transform: rotate(180deg);
+}
+
+.curveTop svg {
+  width: 100%;
+  height: clamp(36px, 5vw, 68px);
+  display: block;
+}
+
+.curveCream path {
+  fill: #f2eee8;
+}
+
+.curveSage path {
+  fill: #cfd3bd;
+}
+
+.amenitiesSplit {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .amenitiesSplit {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+}
+
+.amenitiesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid rgba(18, 36, 30, 0.18);
+}
+
+@media (min-width: 600px) {
+  .amenitiesList {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 2rem;
+  }
+}
+
+.amenitiesList li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(18, 36, 30, 0.18);
+  font-size: 0.94rem;
+  color: #12241e;
+}
+
+/* Forest Green Closing Band */
+.closingSection {
+  position: relative;
+  background-color: #17291e;
+  color: #faf9f5;
+  padding: clamp(5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 3.5rem);
+  text-align: center;
+}
+
+.closingHeading {
+  margin: 0 auto 1rem;
+  max-width: 20ch;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.06;
+  color: #faf9f5;
+}
+
+.closingHeading em {
+  font-style: italic;
+  color: #c6a667;
+}
+
+.closingText {
+  margin: 0 auto 2rem;
+  max-width: 40rem;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: rgba(250, 249, 245, 0.84);
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.btnGold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  background-color: #c6a667;
+  color: #17291e;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btnGold:hover {
+  background-color: #d6ba82;
+}
+
+.btnGold svg {
+  width: 15px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.btnLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 249, 245, 0.35);
+  color: #faf9f5;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btnLight:hover {
+  background-color: #faf9f5;
+  color: #17291e;
+}

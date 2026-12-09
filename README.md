@@ -1,109 +1,165 @@
 # Sambodhi Retreat — Website
 
-The marketing website for **Sambodhi Retreat**, a resort in Bodhgaya, Bihar,
-India. The site presents the property's rooms, dining, event and banquet
-spaces, and photo gallery, and links out to the live booking engine.
+The official multi-property web application for **Sambodhi Retreat**, presenting its flagship resort in **Bodhgaya, Bihar** and its estate in **Dhanbad, Jharkhand**. Built with Next.js App Router, TypeScript, CSS Modules, GSAP ScrollTrigger, and Lenis smooth scrolling.
 
-A live reference of the property can be found at
-[sambodhiretreat.org](https://www.sambodhiretreat.org).
+---
 
-## Overview
+## Tech Stack
 
-- **Type:** Static, multi-page HTML site (no server-side runtime, no framework)
-- **Pages:** Home, Accommodations, Banquet Halls, Event Venue, Dining, Gallery,
-  Blog, Contact — 8 pages in total, sharing one page shell
-- **Generation:** All pages are generated from a single Python build script
-  rather than hand-edited HTML, so the header, footer, nav, and shared markup
-  stay consistent across every page
-- **Booking:** The "Book" call-to-action across the site links to the resort's
-  hosted booking engine (IPMS247); this repo does not implement booking logic
+- **Framework:** Next.js 15 (`^15.3.2`) App Router with React 19 (`^19.1.0`) and TypeScript (`^5.8.3`)
+- **Styling:** CSS Modules + global design tokens (`src/styles/tokens.css`, `src/styles/globals.css`)
+- **Typography:** `Cormorant Garamond` (display) & `Manrope` (body/UI) via `next/font/google`
+- **Motion & Interaction:** GSAP (`^3.15.1`) + ScrollTrigger, Lenis (`^1.3.30`) smooth scroll, Motion (`^12.12.1`), custom cursor (`CustomCursor`)
+- **Forms & Validation:** `react-hook-form`, `@hookform/resolvers`, `zod`
+- **Icons:** `lucide-react`
+- **Testing & Quality:** Vitest + Testing Library (unit), Node test runner (contracts), Playwright + `@axe-core/playwright` (E2E & accessibility), ESLint, Prettier
 
-## Project structure
+---
 
-```
+## Project Structure
+
+```text
 sambodhi_retreat01/
-├── index.html               Home page
-├── accommodations.html      Rooms & suites
-├── banquet-halls.html       Banquet hall listings
-├── event-venue.html         Event venue / weddings
-├── dining.html               Dining & restaurant
-├── gallery.html               Photo gallery
-├── blog.html                    Journal / stories
-├── contact.html               Contact & location
-│
-├── build.py                   Generates all 8 HTML pages from shared components
-├── CHANGELOG.md                Version history and build notes
-│
-├── assets/
-│   ├── css/
-│   │   ├── site.css              Core stylesheet
-│   │   └── site-decoration.css   Decorative/ornamental styles (watermarks, curves)
-│   ├── js/
-│   │   ├── site.js               Site interactivity (nav, carousel, forms, reveals)
-│   │   └── images.js             Image loading / gallery behaviour
-│   └── img/                       Logo and original SVG botanical watermark artwork
-│
-├── New_img/                   Photography used across the site
-│
-└── tools/
-    └── make_botanicals.py     Generates the original SVG watermark artwork in assets/img/
+├── public/
+│   └── images/
+│       ├── bodhgaya/                 Bodhgaya hero, destination & gallery WebP assets
+│       ├── dhanbad/                  Dhanbad estate, rooms, dining & gallery WebP assets
+│       ├── legacy/                   Shared property photography, gallery & SVG watermarks
+│       ├── menu-images/              Local dish photography for the on-site Live Menu
+│       └── shared/                   Cross-site banners, story & footer horizon images
+├── scripts/
+│   └── convert-images-webp.mjs       WebP image conversion & reference validation script
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx                Root layout, fonts, global styles, header/footer & motion controller
+│   │   ├── page.tsx                  Main landing page (/) — Hero, Story, Destinations, Contact
+│   │   ├── about/                    About Sambodhi Retreat (/about)
+│   │   ├── blog/                     Editorial journal index (/blog) & article pages (/blog/[slug])
+│   │   ├── book/                     Unified booking enquiry page (/book?property=bodhgaya|dhanbad)
+│   │   ├── contact/                  Contact & property locations (/contact)
+│   │   ├── privacy-policy/           Privacy Policy (/privacy-policy)
+│   │   ├── terms/                    Terms & Conditions (/terms)
+│   │   ├── cancellation-and-refunds/ Cancellation & Refund Policy (/cancellation-and-refunds)
+│   │   ├── bodhgaya/                 Bodhgaya landing (/bodhgaya) + accommodations, banquet-halls,
+│   │   │                             booking, dining, dining/menu, event-venue, gallery
+│   │   ├── dhanbad/                  Dhanbad landing (/dhanbad) + accommodations, booking,
+│   │   │                             dining, dining/menu, experiences, gallery
+│   │   ├── robots.ts                 Generated robots.txt
+│   │   └── sitemap.ts                Generated sitemap.xml
+│   ├── components/
+│   │   ├── accommodation/            Room cards & category filter components
+│   │   ├── blog/                     Blog card component
+│   │   ├── book/                     Interactive booking request client (BookNowClient)
+│   │   ├── destination/              Property destination card
+│   │   ├── hero/                     Reusable Hero component
+│   │   ├── home/                     Main landing page sections (HomeNav, HomeHeroSlideshow,
+│   │   │                             HomePetalOverlay, HomeReveal, HomeEnquiryForm, HomeFooter)
+│   │   ├── layout/                   Global Header, Footer, FooterGate, PropertyNav &
+│   │   │                             SiteMotionController (Lenis + GSAP ScrollTrigger sync)
+│   │   ├── legacy-home/              Editorial sections & inner shells used by Bodhgaya, Dhanbad
+│   │   │                             and shared editorial pages (AmenitiesSection, VillasSection,
+│   │   │                             AccommodationsScrollSection, VenuesSection, DiningSection,
+│   │   │                             GallerySection, FooterSection, EditorialPageShell,
+│   │   │                             LiveMenuClient, CustomCursor, etc.)
+│   │   ├── shared/                   BookingCta, BookingPrototype, EnquiryForm,
+│   │   │                             GalleryWithLightbox, NewsletterForm
+│   │   └── ui/                       Breadcrumbs, Button, PlaceholderNotice, SectionHeading
+│   ├── data/
+│   │   ├── brand.ts                  Shared brand metadata & contact details
+│   │   ├── blog/posts.ts             Editorial blog articles
+│   │   ├── dining/live-menu.ts       Structured on-site restaurant menu categories & dishes
+│   │   └── properties/               Property configs (bodhgaya.ts, bodhgaya-rooms.ts,
+│   │                                 dhanbad.ts, legacy-home.ts)
+│   ├── lib/                          Booking resolver, constants, GSAP helpers, legacy routes,
+│   │                                 redirects, SEO metadata builder, Zod validation
+│   ├── styles/                       tokens.css & globals.css
+│   └── types/                        Shared TypeScript interfaces (content.ts)
+├── tests/
+│   ├── setup.ts                      Vitest DOM setup
+│   ├── contracts/                    ADR-012 contract tests (ipms247-booking.test.mjs)
+│   ├── unit/                         Vitest unit & component tests (7 suites, 31 tests)
+│   └── e2e/                          Playwright E2E & site-audit specs
+├── next.config.ts                    Next.js configuration & redirects
+├── playwright.config.ts              Playwright test runner configuration
+├── tsconfig.json                     TypeScript compiler configuration
+└── vitest.config.ts                  Vitest configuration
 ```
 
-## Getting started
+---
 
-The site is static, so no build step is required to view it. To preview
-locally:
+## Routes & Pages
+
+| Scope | Routes |
+| --- | --- |
+| **Main Landing** | `/` |
+| **Editorial & Info** | `/about`, `/blog`, `/blog/[slug]`, `/contact`, `/book` |
+| **Legal** | `/privacy-policy`, `/terms`, `/cancellation-and-refunds` |
+| **Bodhgaya** | `/bodhgaya`, `/bodhgaya/accommodations`, `/bodhgaya/accommodations/[slug]`, `/bodhgaya/banquet-halls`, `/bodhgaya/event-venue`, `/bodhgaya/dining`, `/bodhgaya/dining/menu`, `/bodhgaya/gallery`, `/bodhgaya/booking` |
+| **Dhanbad** | `/dhanbad`, `/dhanbad/accommodations`, `/dhanbad/dining`, `/dhanbad/dining/menu`, `/dhanbad/experiences`, `/dhanbad/gallery`, `/dhanbad/booking` |
+
+---
+
+## How the Site Works
+
+### 1. Visual System & Layout Shells
+- **Palette & Typography:** Deep forest green (`#17291e`), warm cream (`#f2eee8`), ivory (`#faf9f5`), sage (`#cfd3bd`), and champagne gold (`#a98a4a` / `#c6a667`), paired with `Cormorant Garamond` display headings and `Manrope` body copy.
+- **Navigation & Luminance-Aware Contrast:** Both the main landing page (`HomeNav`) and property landing pages (`LegacyPropertyHome`) use a transparent fixed header where the centered logo smoothly slides left on scroll via GSAP ScrollTrigger and automatically crossfades between light (`/images/logo.webp`) and dark (`/images/logo-landing.webp`) variants based on background luminance (`document.elementsFromPoint`). Inner editorial pages share `EditorialPageShell` with transparent scroll-aware contrast switching for the logo, `Book a Stay`, and call controls.
+- **Smooth Scrolling & Custom Cursor:** `SiteMotionController` initializes **Lenis** smooth scrolling synchronized with GSAP `ScrollTrigger` (respecting `prefers-reduced-motion`). Desktop pointer devices get `CustomCursor` with click firework bursts, a `VIEW` badge on `#gallery` tiles (`data-cursor="view"`), and glassmorphic labels on curated showcase images (`data-cursor-label`).
+
+### 2. Property Landing Architecture (`/bodhgaya` & `/dhanbad`)
+- **Desktop:** Full-bleed hero with scroll-driven exit fade, Story section, pinned GSAP ScrollTrigger Amenities showcase (`01–05`), Signature Villas, pinned horizontal-scrolling Accommodations showcase, scroll-triggered Venues showcase, arch-framed Dining & interactive ledger, 11-tile sequential bento Photo Gallery with lightbox, and multi-column Footer.
+- **Mobile (`< 768px`):** Amenities, Accommodations, and Dining switch to touch-friendly horizontal scroll-snap carousels with `"Swipe to explore →"` indicators and aligned card baselines; Gallery renders as a 2-column bento grid in strict `01 → 11` reading order.
+
+### 3. On-Site Dining Menu & Booking Flow
+- **Live Menu (`/bodhgaya/dining/menu`, `/dhanbad/dining/menu`):** Independent on-site menu powered by `LiveMenuClient` and `src/data/dining/live-menu.ts` with search, Veg / Non-Veg / Bestseller filters, collapsible category accordions, a floating `MENU` quick-jump modal, and local images in `public/images/menu-images/`.
+- **Booking (`/book`):** Unified booking enquiry route accepting `?property=bodhgaya` or `?property=dhanbad` (`BookNowClient`), with property-specific room selections, validated forms, and direct reservation phone numbers.
+
+---
+
+## Getting Started
+
+Install dependencies:
 
 ```bash
-# from the project root
-python3 -m http.server 8000
+npm install
 ```
 
-Then open `http://localhost:8000` in a browser.
-
-### Rebuilding the pages
-
-The HTML files are generated output — edit `build.py`, not the `.html` files
-directly, so changes aren't lost on the next build:
+Run the development server:
 
 ```bash
-python3 build.py
+npm run dev
 ```
 
-This regenerates all 8 pages from the shared shell, nav, header, and footer
-defined in `build.py`.
+Open `http://localhost:3000` in your browser.
 
-### Regenerating watermark artwork
+---
 
-The botanical line-art watermarks in `assets/img/` (`wm-bloom.svg`,
-`wm-branch.svg`, `wm-vine.svg`) are procedurally generated:
+## Available Scripts
 
-```bash
-python3 tools/make_botanicals.py
-```
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Build optimized production bundle (`49` static/SSG + dynamic routes) |
+| `npm run start` | Serve the production build |
+| `npm run typecheck` | Run TypeScript compiler check (`tsc --noEmit`) |
+| `npm run lint` | Run ESLint (`next lint`) |
+| `npm test` | Run Vitest unit & component tests (`tests/unit/`) |
+| `npm run test:contracts` | Run ADR-012 contract checks (`tests/contracts/`) |
+| `npm run test:e2e` | Run Playwright E2E and accessibility tests (`tests/e2e/`) |
+| `npm run format` | Format source and test files with Prettier |
+| `npm run format:check` | Check formatting with Prettier |
+| `npm run images:check` | Verify WebP asset references strictly |
+| `npm run images:convert` | Convert source images to WebP and update references |
 
-## Tech stack
+---
 
-- Plain HTML5, CSS3, and vanilla JavaScript — no build tooling or package
-  manager required to run the site
-- Python 3 (standard library only) for page generation and watermark artwork
-- Google Maps embed for the location map on Contact
-- IPMS247 for the external booking engine
+## Accessibility & Browser Support
 
-## Browser support notes
+- Tested across mobile (`360px`, `390px`), tablet (`768px`), and desktop (`1280px`–`1920px`) viewports.
+- Full `prefers-reduced-motion: reduce` support: disables Lenis smooth scrolling, GSAP pin/scroll animations, and custom cursor effects while keeping all sections and carousels accessible in static/stacked layouts.
 
-The site targets modern evergreen browsers and includes:
-- Responsive layouts tested from 320px to 1920px viewport widths
-- `prefers-reduced-motion` support (scroll reveals and marquee respect it)
-- A text-stroke fallback for the outlined display type on engines that don't
-  support `-webkit-text-stroke`
-
-## Changelog
-
-See [`CHANGELOG.md`](./CHANGELOG.md) for the detailed version history,
-including design decisions and notes from each revision of the UI.
+---
 
 ## License
 
-All content, photography, and copy belong to Sambodhi Retreat. No license is
-granted for reuse outside this project.
+All content, photography, and copy belong to Sambodhi Retreat. No license is granted for reuse outside this project.
