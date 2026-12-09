@@ -1,0 +1,104 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-input);
+  border: 1px solid rgba(250, 249, 245, 0.28);
+  background-color: rgba(250, 249, 245, 0.08);
+  color: var(--color-text-inverse);
+  font-size: 0.875rem;
+}
+
+.input::placeholder {
+  color: rgba(250, 249, 245, 0.65);
+}
+
+.submitBtn {
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius-input);
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.submitBtn:hover {
+  background-color: var(--color-accent-light);
+}
+
+.consentLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-secondary);
+  cursor: pointer;
+}
+
+.checkbox {
+  margin-top: 0.2rem;
+  width: 16px;
+  height: 16px;
+}
+
+.policyLink {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.feedback {
+  font-size: 0.8125rem;
+  color: var(--color-accent-light);
+}
+
+.error {
+  font-size: 0.8125rem;
+  color: #f4b4b4;
+}
+
+.formLight .input {
+  border-color: rgba(18, 36, 30, 0.24);
+  background-color: #ffffff;
+  color: var(--color-text-primary);
+}
+
+.formLight .input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.formLight .submitBtn {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.formLight .submitBtn:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.formLight .consentLabel,
+.formLight .policyLink {
+  color: var(--color-text-secondary);
+}
+
+.formLight .feedback {
+  color: var(--color-success);
+}
+
+.formLight .error {
+  color: var(--color-error);
+}

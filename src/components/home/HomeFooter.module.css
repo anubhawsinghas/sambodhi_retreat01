@@ -1,0 +1,239 @@
+.footer {
+  position: relative;
+  background-color: var(--color-bg);
+  color: var(--color-text-inverse);
+}
+
+.horizon {
+  position: relative;
+  line-height: 0;
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+.horizonImg {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 24vw, 340px);
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.horizonFade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-bg) 0%,
+      rgba(242, 238, 232, 0) 16%,
+      rgba(23, 41, 30, 0) 72%,
+      var(--color-primary) 100%
+    );
+}
+
+.body {
+  background-color: var(--color-primary);
+}
+
+.inner {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) clamp(2.75rem, 5vw, 4.25rem);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: stretch;
+}
+
+@media (min-width: 960px) {
+  .grid {
+    grid-template-columns: 0.9fr 1.35fr 0.95fr;
+    gap: 0;
+  }
+}
+
+/* Left Column */
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+}
+
+@media (min-width: 960px) {
+  .leftCol {
+    padding-right: clamp(1.5rem, 3vw, 3rem);
+    border-right: 1px solid rgba(250, 249, 245, 0.22);
+  }
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.navLink {
+  font-size: var(--text-nav);
+  font-weight: 500;
+  color: rgba(250, 249, 245, 0.9);
+  transition: color 200ms ease;
+}
+
+.navLink:hover {
+  color: var(--color-accent-light);
+}
+
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brandLogo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+.brandTagline {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--color-accent-light);
+}
+
+/* Center Column */
+.centerCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+}
+
+@media (min-width: 960px) {
+  .centerCol {
+    padding-inline: clamp(2rem, 4vw, 4rem);
+  }
+}
+
+.updatesTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-subsection);
+  line-height: var(--leading-heading);
+  color: var(--color-text-inverse);
+}
+
+.updatesSub {
+  margin-top: 0.6rem;
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: rgba(250, 249, 245, 0.82);
+}
+
+.newsletterWrap {
+  margin-top: 1.35rem;
+  width: 100%;
+  max-width: 400px;
+  text-align: left;
+}
+
+/* Right Column */
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  font-size: 0.9rem;
+  color: rgba(250, 249, 245, 0.86);
+}
+
+@media (min-width: 960px) {
+  .rightCol {
+    padding-left: clamp(1.5rem, 3vw, 3rem);
+    border-left: 1px solid rgba(250, 249, 245, 0.22);
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+.messageCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  transition: color 200ms ease;
+}
+
+.messageCta:hover {
+  color: var(--color-accent-light);
+}
+
+.contactBlock,
+.addressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.contactLink {
+  color: rgba(250, 249, 245, 0.9);
+  transition: color 200ms ease;
+}
+
+.contactLink:hover {
+  color: var(--color-accent-light);
+}
+
+.contactTag,
+.pendingNote {
+  font-size: 0.78rem;
+  color: rgba(250, 249, 245, 0.68);
+}
+
+/* Bottom Bar */
+.bottomBar {
+  background-color: #101e16;
+  border-top: 1px solid rgba(250, 249, 245, 0.1);
+}
+
+.bottomInner {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: 1.1rem var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  font-size: 0.78rem;
+  color: rgba(250, 249, 245, 0.72);
+}
+
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.legalLink {
+  color: rgba(250, 249, 245, 0.78);
+  transition: color 200ms ease;
+}
+
+.legalLink:hover {
+  color: var(--color-accent-light);
+}
