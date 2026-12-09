@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { CustomCursor } from '@/components/legacy-home/CustomCursor';
 import { FooterSection } from '@/components/legacy-home/FooterSection';
 import { LegacyPhoneIcon } from '@/components/legacy-home/LegacyIcons';
@@ -14,6 +14,19 @@ import styles from './BookNowClient.module.css';
 
 type PropertyKey = 'bodhgaya' | 'dhanbad';
 type StayType = 'rooms' | 'venues';
+
+interface ConfirmedBookingSummary {
+  referenceCode: string | null;
+  guestName: string;
+  selectedName: string;
+  propertyTitle: string;
+  checkIn: string;
+  checkOut: string;
+  guests: string;
+  phonePrimary: string;
+  phonePrimaryHref: string;
+  email: string;
+}
 
 export interface BookNowClientProps {
   initialProperty?: PropertyKey;
@@ -42,16 +55,31 @@ export function BookNowClient({ initialProperty = 'bodhgaya' }: BookNowClientPro
   const [guestEmail, setGuestEmail] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
   const [notes, setNotes] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] =
+    useState<ConfirmedBookingSummary | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const activeConfig =
     property === 'bodhgaya' ? BODHGAYA_LEGACY_HOME : DHANBAD_LEGACY_HOME;
 
   const nights = useMemo(() => getNightCount(checkIn, checkOut), [checkIn, checkOut]);
 
+  useEffect(() => {
+    if (!confirmedBooking) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setConfirmedBooking(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [confirmedBooking]);
+
   const handlePropertySwitch = (nextProp: PropertyKey) => {
     setProperty(nextProp);
-    setSubmitted(false);
+    setConfirmedBooking(null);
+    setSubmitError(null);
     const nextCfg = nextProp === 'bodhgaya' ? BODHGAYA_LEGACY_HOME : DHANBAD_LEGACY_HOME;
     setSelectedName(
       stayType === 'rooms'
@@ -62,7 +90,8 @@ export function BookNowClient({ initialProperty = 'bodhgaya' }: BookNowClientPro
 
   const handleStayTypeSwitch = (nextType: StayType) => {
     setStayType(nextType);
-    setSubmitted(false);
+    setConfirmedBooking(null);
+    setSubmitError(null);
     setSelectedName(
       nextType === 'rooms'
         ? activeConfig.carousel.items[0]?.name ?? ''
@@ -70,9 +99,72 @@ export function BookNowClient({ initialProperty = 'bodhgaya' }: BookNowClientPro
     );
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setConfirmedBooking(null);
+
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          property,
+          stayType,
+          selectedName,
+          checkIn,
+          checkOut,
+          guests,
+          guestName,
+          guestEmail,
+          guestPhone,
+          notes,
+        }),
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        booking?: { referenceCode?: string };
+      } | null;
+
+      if (!response.ok || !data?.ok) {
+        setSubmitError(
+          data?.error ||
+            'Unable to save your reservation request right now. Please call or email our hospitality desk.'
+        );
+        return;
+      }
+
+      setConfirmedBooking({
+        referenceCode: data.booking?.referenceCode ?? null,
+        guestName: guestName.trim() || 'Guest',
+        selectedName,
+        propertyTitle: activeConfig.propertyTitle,
+        checkIn,
+        checkOut,
+        guests,
+        phonePrimary: activeConfig.phonePrimary,
+        phonePrimaryHref: activeConfig.phonePrimaryHref,
+        email: activeConfig.email,
+      });
+
+      // Reset form fields after successful submission
+      setCheckIn('');
+      setCheckOut('');
+      setGuests('2');
+      setGuestName('');
+      setGuestEmail('');
+      setGuestPhone('');
+      setNotes('');
+    } catch {
+      setSubmitError(
+        'Network error while saving your reservation request. Please call or email our hospitality desk.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -420,16 +512,14 @@ export function BookNowClient({ initialProperty = 'bodhgaya' }: BookNowClientPro
               />
             </label>
 
-            <button type="submit" className={styles.submitBtn}>
-              Prepare Reservation Request
+            <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
+              {isSubmitting ? 'Saving Reservation Request...' : 'Submit Reservation Request'}
             </button>
           </form>
 
-          {submitted ? (
-            <div className={styles.confirmation} role="status">
-              <strong>Summary Ready for {guestName || 'Guest'}:</strong> Online payment is not
-              processed here. Please confirm your{' '}
-              <strong>{selectedName}</strong> request directly with{' '}
+          {submitError ? (
+            <div className={styles.errorBanner} role="alert">
+              <strong>Could not submit online:</strong> {submitError} You can still reach{' '}
               <a href={activeConfig.phonePrimaryHref}>{activeConfig.phonePrimary}</a> or{' '}
               <a href={`mailto:${activeConfig.email}?subject=Booking%20Request%20-%20${encodeURIComponent(selectedName)}`}>
                 {activeConfig.email}
@@ -459,6 +549,82 @@ export function BookNowClient({ initialProperty = 'bodhgaya' }: BookNowClientPro
       </main>
 
       <FooterSection config={activeConfig} />
+
+      {confirmedBooking ? (
+        <div
+          className={styles.overlayBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-confirmed-title"
+          onClick={() => setConfirmedBooking(null)}
+        >
+          <div
+            className={styles.overlayCard}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className={styles.overlayClose}
+              aria-label="Close confirmation"
+              onClick={() => setConfirmedBooking(null)}
+            >
+              ×
+            </button>
+
+            <p className={styles.overlayEyebrow}>Reservation Request Received</p>
+            <h2 id="booking-confirmed-title" className={styles.overlayTitle}>
+              Thank You, {confirmedBooking.guestName}
+            </h2>
+            {confirmedBooking.referenceCode ? (
+              <p className={styles.overlayRef}>
+                Reference Code: <strong>{confirmedBooking.referenceCode}</strong>
+              </p>
+            ) : null}
+            <p className={styles.overlayMessage}>
+              Your request for <strong>{confirmedBooking.selectedName}</strong> at{' '}
+              <strong>{confirmedBooking.propertyTitle}</strong> has been saved. Our
+              hospitality desk will follow up shortly to confirm availability.
+            </p>
+
+            <div className={styles.overlayDetails}>
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>Dates</span>
+                <span className={styles.summaryValue}>
+                  {confirmedBooking.checkIn && confirmedBooking.checkOut
+                    ? `${confirmedBooking.checkIn} → ${confirmedBooking.checkOut}`
+                    : 'Flexible / To be confirmed'}
+                </span>
+              </div>
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>Guests</span>
+                <span className={styles.summaryValue}>{confirmedBooking.guests}</span>
+              </div>
+            </div>
+
+            <p className={styles.overlayContact}>
+              Need immediate assistance? Call{' '}
+              <a href={confirmedBooking.phonePrimaryHref}>
+                {confirmedBooking.phonePrimary}
+              </a>{' '}
+              or email{' '}
+              <a
+                href={`mailto:${confirmedBooking.email}?subject=Booking%20Request%20-%20${encodeURIComponent(confirmedBooking.selectedName)}`}
+              >
+                {confirmedBooking.email}
+              </a>
+              .
+            </p>
+
+            <button
+              type="button"
+              className={styles.overlayActionBtn}
+              onClick={() => setConfirmedBooking(null)}
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

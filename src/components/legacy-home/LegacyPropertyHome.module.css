@@ -890,8 +890,8 @@
   z-index: 620;
   right: clamp(14px, 5vw, 32px);
   bottom: clamp(16px, 5vw, 36px);
-  width: 68px;
-  height: 68px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--green);
   color: #fff;
@@ -909,8 +909,8 @@
 
 @media (min-width: 900px) {
   .fab {
-    width: 82px;
-    height: 82px;
+    width: 55px;
+    height: 55px;
   }
 }
 
@@ -920,8 +920,8 @@
 }
 
 .fab svg {
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
 }
 
 .fab span {
