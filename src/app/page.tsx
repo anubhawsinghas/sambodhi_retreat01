@@ -21,7 +21,7 @@ import styles from './page.module.css';
 const CURVE_BOWL_PATH = 'M0,150 H1440 V44 C1120,146 320,146 0,44 Z';
 
 export const metadata = buildMetadata({
-  title: 'Sambodhi Retreat — A Stay Designed Around Nature',
+  title: 'Sambodhi Retreat: A Stay Designed Around Nature',
   description:
     'Explore Sambodhi Retreat destinations in Bodhgaya, Bihar and Dhanbad, Jharkhand. Peaceful stays, organic dining, and warm hospitality.',
   canonicalPath: '/',
