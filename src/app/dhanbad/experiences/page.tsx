@@ -9,7 +9,7 @@ import { buildMetadata } from '@/lib/seo';
 export const metadata = buildMetadata({
   title: 'Experiences & Venues — Sambodhi Retreat Dhanbad',
   description:
-    'Explore the International Convention Centre, Soundproof Conference Hall, candle-light dinners, floating breakfasts, and estate trails at Sambodhi Retreat Dhanbad.',
+    'Explore the International Convention Center, Soundproof Conference Hall, candle-light dinners, floating breakfasts, and estate trails at Sambodhi Retreat Dhanbad.',
   canonicalPath: '/dhanbad/experiences',
   ogImage: '/images/dhanbad/banquet-convention.webp',
 });
@@ -25,9 +25,9 @@ export default function DhanbadExperiencesPage() {
           Experiences &amp; <em>Gathering Spaces</em>
         </>
       }
-      heroTagline="From candle-light dinners and village trails in Jealgora to our 50,000 sq. ft. International Convention Centre and soundproof Conference Hall."
+      heroTagline="From candle-light dinners and village trails in Jealgora to our 50,000 sq. ft. International Convention Center and soundproof Conference Hall."
       heroImage="/images/dhanbad/banquet-convention.webp"
-      heroImageAlt="International Convention Centre at Sambodhi Retreat Dhanbad"
+      heroImageAlt="International Convention Center at Sambodhi Retreat Dhanbad"
       bookingHref="/book?property=dhanbad"
     >
       <section className={styles.lightSection}>

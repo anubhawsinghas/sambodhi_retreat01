@@ -529,10 +529,10 @@ export const BODHGAYA_LEGACY_HOME: LegacyPropertyHomeConfig = {
     secondaryLabel: 'Event Venue Guide',
     items: [
       {
-        id: 'convention-centre',
+        id: 'convention-center',
         num: '01',
         category: 'banquet',
-        title: 'International Convention Centre',
+        title: 'International Convention Center',
         description:
           'Fifty thousand square feet under a ceiling that rises past fifty feet, with a grand ballroom, grand reception area, and full air conditioning.',
         specs: ['50,000 sq. ft.', 'Ceiling > 50 ft.', 'Up to 5,000 guests', '~800 parking'],
@@ -541,7 +541,7 @@ export const BODHGAYA_LEGACY_HOME: LegacyPropertyHomeConfig = {
         secondaryHref: '/book?property=bodhgaya',
         secondaryLabel: 'Book / Enquire',
         image: '/images/bodhgaya/banquet/banquet-01.webp',
-        imageAlt: 'International Convention Centre at Sambodhi Retreat Bodhgaya',
+        imageAlt: 'International Convention Center at Sambodhi Retreat Bodhgaya',
       },
       {
         id: 'conference-hall',
@@ -562,8 +562,8 @@ export const BODHGAYA_LEGACY_HOME: LegacyPropertyHomeConfig = {
         category: 'wedding',
         title: 'Weddings & Celebrations',
         description:
-          'Two people taking vows, with the convention centre or the lawns behind them.',
-        specs: ['Convention centre or lawns'],
+          'Two people taking vows, with the convention center or the lawns behind them.',
+        specs: ['Convention center or lawns'],
         href: '/bodhgaya/event-venue',
         ctaLabel: 'Explore',
         image: '/images/bodhgaya/events/wedding-event.webp',
@@ -664,7 +664,7 @@ export const BODHGAYA_LEGACY_HOME: LegacyPropertyHomeConfig = {
     eyebrow: 'gallery',
     headingLead: 'Photo',
     headingEm: 'Gallery',
-    lede: 'Cottages, the pool, the restaurant, the convention centre and the country around Hathiyar.',
+    lede: 'Cottages, the pool, the restaurant, the convention center and the country around Hathiyar.',
     ctaLabel: 'view full gallery',
     ctaHref: '/bodhgaya/gallery',
     tiles: [
@@ -1031,17 +1031,17 @@ export const DHANBAD_LEGACY_HOME: LegacyPropertyHomeConfig = {
     eyebrow: 'Banquet Halls & Event Venues',
     headingLead: 'Spaces for ',
     headingEm: 'Grand Gatherings',
-    lede: 'An international convention centre, a soundproof conference hall, and manicured celebration lawns on one estate in Gobindpur, Dhanbad.',
+    lede: 'An international convention center, a soundproof conference hall, and manicured celebration lawns on one estate in Gobindpur, Dhanbad.',
     primaryHref: '/book?property=dhanbad',
     primaryLabel: 'Book an Event',
     secondaryHref: '/contact',
     secondaryLabel: 'Enquire Now',
     items: [
       {
-        id: 'dhanbad-convention-centre',
+        id: 'dhanbad-convention-center',
         num: '01',
-        category: 'Convention Centre',
-        title: 'International Convention Centre',
+        category: 'Convention Center',
+        title: 'International Convention Center',
         description:
           'Fifty thousand square feet under a ceiling rising past fifty feet, with a grand ballroom, grand reception area, and parking for approximately 800 vehicles.',
         specs: [
@@ -1055,7 +1055,7 @@ export const DHANBAD_LEGACY_HOME: LegacyPropertyHomeConfig = {
         secondaryHref: '/book?property=dhanbad',
         secondaryLabel: 'Book / Enquire',
         image: '/images/dhanbad/banquet-convention.webp',
-        imageAlt: 'International Convention Centre at Sambodhi Retreat Dhanbad',
+        imageAlt: 'International Convention Center at Sambodhi Retreat Dhanbad',
       },
       {
         id: 'dhanbad-conference-hall',
@@ -1236,7 +1236,7 @@ export const DHANBAD_LEGACY_HOME: LegacyPropertyHomeConfig = {
       },
       {
         src: '/images/dhanbad/banquet-convention.webp',
-        alt: 'The International Convention Centre',
+        alt: 'The International Convention Center',
         span: 'w2-h2',
       },
     ],

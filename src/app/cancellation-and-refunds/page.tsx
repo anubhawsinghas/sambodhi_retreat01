@@ -59,7 +59,7 @@ export default function CancellationRefundsPage() {
               <span className={styles.clauseNum}>02</span>
               <h3 className={styles.clauseTitle}>Events &amp; Convention Halls</h3>
               <p className={styles.clauseBody}>
-                Convention centre, conference hall, and wedding lawn reservations follow the
+                Convention center, conference hall, and wedding lawn reservations follow the
                 cancellation and rescheduling schedule specified in your signed event quotation.
               </p>
             </article>

@@ -18,7 +18,7 @@ const CURVE_TOP_PATH = 'M0,150 H1440 V28 C1230,22 1040,16 760,40 C480,64 300,150
 const EVENT_TYPES = [
   {
     title: 'Weddings',
-    text: 'Two people taking vows, with the convention centre or the lawns behind them.',
+    text: 'Two people taking vows, with the convention center or the lawns behind them.',
     image: '/images/legacy/event.webp',
     alt: 'Weddings',
   },

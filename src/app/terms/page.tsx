@@ -69,7 +69,7 @@ export default function TermsPage() {
               <span className={styles.clauseNum}>03</span>
               <h3 className={styles.clauseTitle}>Events &amp; Banquet Halls</h3>
               <p className={styles.clauseBody}>
-                Convention centre, conference hall, and wedding lawn quotations vary by event date,
+                Convention center, conference hall, and wedding lawn quotations vary by event date,
                 headcount, and custom catering requirements. Please submit an event request or call
                 our events desk for a formal quotation.
               </p>

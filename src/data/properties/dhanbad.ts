@@ -63,7 +63,7 @@ export const DHANBAD_GALLERY: MediaAsset[] = [
   },
   {
     src: '/images/dhanbad/banquet-convention.webp',
-    alt: 'International Convention Centre at Sambodhi Retreat Dhanbad',
+    alt: 'International Convention Center at Sambodhi Retreat Dhanbad',
     property: 'dhanbad',
     category: 'events',
     verificationStatus: 'verified',
@@ -348,7 +348,7 @@ export const DHANBAD_PROPERTY: Property = {
       id: 'dhanbad-events',
       title: 'Events & Celebrations',
       description:
-        'A 50,000 sq. ft. convention centre for up to 5,000 guests and a soundproof conference hall for 100 to 400.',
+        'A 50,000 sq. ft. convention center for up to 5,000 guests and a soundproof conference hall for 100 to 400.',
       iconKey: 'calendar',
     },
   ],
@@ -450,16 +450,16 @@ export const DHANBAD_PROPERTY: Property = {
   ],
   eventVenues: [
     {
-      id: 'dhanbad-convention-centre',
+      id: 'dhanbad-convention-center',
       property: 'dhanbad',
-      title: 'International Convention Centre',
+      title: 'International Convention Center',
       category: 'banquet',
       capacityLabel: 'Up to 5,000 guests · 50,000 sq. ft.',
       description:
         'Fifty thousand square feet under a 50+ ft. ceiling with a grand ballroom, grand reception area, and parking for approximately 800 vehicles.',
       image: {
         src: '/images/dhanbad/banquet-convention.webp',
-        alt: 'International Convention Centre at Sambodhi Retreat Dhanbad',
+        alt: 'International Convention Center at Sambodhi Retreat Dhanbad',
         property: 'dhanbad',
         verificationStatus: 'verified',
         sourceReference: 'sambodhi_retreat_dhanbaad/New_img/banqute-hal.png',
@@ -508,7 +508,7 @@ export const DHANBAD_PROPERTY: Property = {
   seo: {
     title: 'Sambodhi Retreat Dhanbad — Nature Retreat in Gobindpur, Dhanbad',
     description:
-      'Sambodhi Retreat Dhanbad at Uttrayan NH-2, Jealgora, Gobindpur. Tree Cottages, Honeymoon Cottages, Bit & Bits Café, and Convention Centre. Call +91 72800 23024.',
+      'Sambodhi Retreat Dhanbad at Uttrayan NH-2, Jealgora, Gobindpur. Tree Cottages, Honeymoon Cottages, Bit & Bits Café, and Convention Center. Call +91 72800 23024.',
     canonicalPath: '/dhanbad',
     ogImage: '/images/dhanbad/destination.webp',
   },

@@ -8,7 +8,7 @@ import { buildMetadata } from '@/lib/seo';
 export const metadata = buildMetadata({
   title: 'Banquet Halls & Venues — Sambodhi Retreat Bodhgaya',
   description:
-    'An international convention centre (50,000 sq. ft., up to 5,000 guests) and soundproof conference hall (3,500 sq. ft., 100–400 guests) in Bodhgaya.',
+    'An international convention center (50,000 sq. ft., up to 5,000 guests) and soundproof conference hall (3,500 sq. ft., 100–400 guests) in Bodhgaya.',
   canonicalPath: '/bodhgaya/banquet-halls',
   ogImage: '/images/legacy/banqute-hal.webp',
 });
@@ -24,19 +24,19 @@ export default function BodhgayaBanquetHallsPage() {
           Gather <em>Beautifully</em>
         </>
       }
-      heroTagline="An international convention centre and a soundproof conference hall on one estate."
+      heroTagline="An international convention center and a soundproof conference hall on one estate."
       heroImage="/images/legacy/banqute-hal.webp"
-      heroImageAlt="International Convention Centre at Sambodhi Retreat Bodhgaya"
+      heroImageAlt="International Convention center at Sambodhi Retreat Bodhgaya"
       bookingHref="/book?property=bodhgaya"
     >
-      {/* Section 1: International Convention Centre */}
+      {/* Section 1: International Convention center */}
       <section className={styles.lightSection}>
         <div className={styles.wrap}>
           <div className={styles.split}>
-            <div className={styles.frame} data-cursor-label="International Convention Centre">
+            <div className={styles.frame} data-cursor-label="International Convention center">
               <Image
                 src="/images/legacy/banqute-hal.webp"
-                alt="International Convention Centre, Sambodhi Retreat"
+                alt="International Convention center, Sambodhi Retreat"
                 fill
                 sizes="(max-width: 960px) 100vw, 55vw"
                 className={styles.coverImg}
@@ -48,7 +48,7 @@ export default function BodhgayaBanquetHallsPage() {
                 <span>Banquet Halls &amp; Venues</span>
               </p>
               <h2 className={styles.heading}>
-                International <em>Convention Centre</em>
+                International <em>Convention center</em>
               </h2>
               <p className={styles.lede}>
                 A hall sized for a wedding, a family milestone or a corporate year-end &mdash; and
@@ -57,7 +57,7 @@ export default function BodhgayaBanquetHallsPage() {
               <p className={styles.body}>
                 Fifty thousand square feet under a ceiling that rises past fifty feet, with a
                 grand ballroom and a grand reception area &mdash; the first and only international
-                convention centre in Bodhgaya.
+                convention center in Bodhgaya.
               </p>
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function BodhgayaBanquetHallsPage() {
             <div className={styles.frame} data-cursor-label="Convention Interior">
               <Image
                 src="/images/legacy/banquet02.webp"
-                alt="Convention centre interior"
+                alt="Convention center interior"
                 fill
                 sizes="(max-width: 720px) 100vw, 48vw"
                 className={styles.coverImg}

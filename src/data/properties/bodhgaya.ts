@@ -293,16 +293,16 @@ export const BODHGAYA_PROPERTY: Property = {
   ],
   eventVenues: [
     {
-      id: 'convention-centre',
+      id: 'convention-center',
       property: 'bodhgaya',
-      title: 'International Convention Centre',
+      title: 'International Convention Center',
       category: 'banquet',
       capacityLabel: 'Up to 5,000 (50,000 sq. ft., ceiling > 50 ft., ~800 parking)',
       description:
         'Fifty thousand square feet under a ceiling that rises past fifty feet, with a grand ballroom, grand reception area, and full air conditioning.',
       image: {
         src: '/images/bodhgaya/banquet/banquet-01.webp',
-        alt: 'International Convention Centre at Sambodhi Retreat Bodhgaya',
+        alt: 'International Convention Center at Sambodhi Retreat Bodhgaya',
         property: 'bodhgaya',
         verificationStatus: 'verified',
         sourceReference: 'New_img/banquet01.png',
@@ -342,7 +342,7 @@ export const BODHGAYA_PROPERTY: Property = {
       title: 'Weddings',
       category: 'wedding',
       description:
-        'Two people taking vows, with the convention centre or the lawns behind them.',
+        'Two people taking vows, with the convention center or the lawns behind them.',
       image: {
         src: '/images/bodhgaya/events/wedding-event.webp',
         alt: 'Wedding ceremony at Sambodhi Retreat Bodhgaya',

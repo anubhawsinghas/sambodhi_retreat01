@@ -51,7 +51,7 @@ describe('Batch 4 Dhanbad Data & Pages', () => {
     d.unmount();
 
     const e = render(<DhanbadExperiencesPage />);
-    expect(screen.getByText('International Convention Centre')).toBeInTheDocument();
+    expect(screen.getByText('International Convention Center')).toBeInTheDocument();
     e.unmount();
 
     render(<DhanbadGalleryPage />);
