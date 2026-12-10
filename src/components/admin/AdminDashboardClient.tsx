@@ -86,7 +86,7 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   venues: {
     title: 'Event Venues & Experiences',
     subtitle:
-      'Banquet halls, wedding lawns, convention centres, and curated guest experiences.',
+      'Banquet halls, wedding lawns, convention centers, and curated guest experiences.',
   },
   dining: {
     title: 'Dining & Live Menu',
