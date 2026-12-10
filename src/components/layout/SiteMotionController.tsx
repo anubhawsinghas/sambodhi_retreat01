@@ -10,7 +10,7 @@ export function SiteMotionController() {
 
   // 1. Global Lenis smooth scroll synced with GSAP ScrollTrigger + anchor links
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (pathname?.startsWith('/admin') || prefersReducedMotion()) return;
 
     const { gsap, ScrollTrigger } = getGsapPlugins();
     const lenis = new Lenis({
@@ -52,7 +52,7 @@ export function SiteMotionController() {
   // 2. GSAP + ScrollTrigger + SplitText animations for all internal/property routes
   // (The root `/` route runs its own bespoke choreography in HomeHeroSlideshow & HomeReveal)
   useEffect(() => {
-    if (pathname === '/' || prefersReducedMotion()) return;
+    if (pathname === '/' || pathname?.startsWith('/admin') || prefersReducedMotion()) return;
     if (typeof IntersectionObserver === 'undefined') return;
 
     const mainEl = document.getElementById('main');

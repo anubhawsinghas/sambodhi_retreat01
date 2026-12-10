@@ -11,6 +11,7 @@ The official multi-property web application for **Sambodhi Retreat**, presenting
 - **Typography:** `Cormorant Garamond` (display) & `Manrope` (body/UI) via `next/font/google`
 - **Motion & Interaction:** GSAP (`^3.15.1`) + ScrollTrigger, Lenis (`^1.3.30`) smooth scroll, Motion (`^12.12.1`), custom cursor (`CustomCursor`)
 - **Forms & Validation:** `react-hook-form`, `@hookform/resolvers`, `zod`
+- **Cloudflare & Storage:** `@opennextjs/cloudflare`, `wrangler`, Cloudflare Workers & Cloudflare D1 (booking persistence)
 - **Icons:** `lucide-react`
 - **Testing & Quality:** Vitest + Testing Library (unit), Node test runner (contracts), Playwright + `@axe-core/playwright` (E2E & accessibility), ESLint, Prettier
 
@@ -20,6 +21,12 @@ The official multi-property web application for **Sambodhi Retreat**, presenting
 
 ```text
 sambodhi_retreat01/
+├── cloudflare/
+│   ├── migrations/
+│   │   └── 0001_create_bookings.sql  Cloudflare D1 schema for booking requests
+│   ├── src/
+│   │   └── worker.ts                 Standalone Cloudflare Worker API for D1 bookings
+│   └── wrangler.toml                 Standalone Worker + D1 Wrangler configuration
 ├── public/
 │   └── images/
 │       ├── bodhgaya/                 Bodhgaya hero, destination & gallery WebP assets
@@ -34,6 +41,8 @@ sambodhi_retreat01/
 │   │   ├── layout.tsx                Root layout, fonts, global styles, header/footer & motion controller
 │   │   ├── page.tsx                  Main landing page (/) — Hero, Story, Destinations, Contact
 │   │   ├── about/                    About Sambodhi Retreat (/about)
+│   │   ├── api/
+│   │   │   └── bookings/route.ts     POST /api/bookings endpoint (Cloudflare D1 storage)
 │   │   ├── blog/                     Editorial journal index (/blog) & article pages (/blog/[slug])
 │   │   ├── book/                     Unified booking enquiry page (/book?property=bodhgaya|dhanbad)
 │   │   ├── contact/                  Contact & property locations (/contact)
@@ -70,19 +79,21 @@ sambodhi_retreat01/
 │   │   ├── dining/live-menu.ts       Structured on-site restaurant menu categories & dishes
 │   │   └── properties/               Property configs (bodhgaya.ts, bodhgaya-rooms.ts,
 │   │                                 dhanbad.ts, legacy-home.ts)
-│   ├── lib/                          Booking resolver, constants, GSAP helpers, legacy routes,
-│   │                                 redirects, SEO metadata builder, Zod validation
+│   ├── lib/                          Booking resolver, Cloudflare D1 helper, constants, GSAP helpers,
+│   │                                 legacy routes, redirects, SEO metadata builder, Zod validation
 │   ├── styles/                       tokens.css & globals.css
 │   └── types/                        Shared TypeScript interfaces (content.ts)
 ├── tests/
 │   ├── setup.ts                      Vitest DOM setup
 │   ├── contracts/                    ADR-012 contract tests (ipms247-booking.test.mjs)
-│   ├── unit/                         Vitest unit & component tests (7 suites, 31 tests)
+│   ├── unit/                         Vitest unit & component tests (8 suites, 38 tests)
 │   └── e2e/                          Playwright E2E & site-audit specs
-├── next.config.ts                    Next.js configuration & redirects
+├── next.config.ts                    Next.js configuration, OpenNext dev init & redirects
+├── open-next.config.ts               OpenNext Cloudflare adapter configuration
 ├── playwright.config.ts              Playwright test runner configuration
 ├── tsconfig.json                     TypeScript compiler configuration
-└── vitest.config.ts                  Vitest configuration
+├── vitest.config.ts                  Vitest configuration
+└── wrangler.jsonc                    Root Cloudflare Workers + Assets + D1 configuration
 ```
 
 ---
@@ -112,7 +123,33 @@ sambodhi_retreat01/
 
 ### 3. On-Site Dining Menu & Booking Flow
 - **Live Menu (`/bodhgaya/dining/menu`, `/dhanbad/dining/menu`):** Independent on-site menu powered by `LiveMenuClient` and `src/data/dining/live-menu.ts` with search, Veg / Non-Veg / Bestseller filters, collapsible category accordions, a floating `MENU` quick-jump modal, and local images in `public/images/menu-images/`.
-- **Booking (`/book`):** Unified booking enquiry route accepting `?property=bodhgaya` or `?property=dhanbad` (`BookNowClient`), with property-specific room selections, validated forms, and direct reservation phone numbers.
+- **Booking (`/book`):** Unified booking enquiry route accepting `?property=bodhgaya` or `?property=dhanbad` (`BookNowClient`), with property-specific room/venue selections, Zod validation, `POST /api/bookings` persistence to Cloudflare D1 (`SR-BG-XXXXXX` / `SR-DH-XXXXXX` reference codes), form reset on submit, and a full-screen confirmation overlay.
+
+---
+
+## Cloudflare Deployment & Booking Storage
+
+Booking requests submitted on `/book` are validated by `src/app/api/bookings/route.ts` and persisted into Cloudflare D1 (`sambodhi-bookings`) using `src/lib/cloudflare-bookings.ts`:
+
+1. **Native D1 Binding (Production on Cloudflare Workers):** `wrangler.jsonc` binds `DB` directly to the `sambodhi-bookings` D1 database.
+2. **Standalone Worker / D1 REST API (Local Dev or External Hosting):** Configure either `CLOUDFLARE_BOOKING_WORKER_URL` (+ optional `CLOUDFLARE_BOOKING_SECRET`) or `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, and `CLOUDFLARE_API_TOKEN` in `.env.local` (see `.env.example`).
+
+### Deploy to Cloudflare Workers
+Build and deploy from the project root:
+
+```bash
+npm run cf:deploy
+```
+
+For **Cloudflare Workers Git integration**, set:
+- **Build command:** `npm run cf:build`
+- **Deploy command:** `npx wrangler deploy`
+
+To inspect stored bookings in D1 from `cloudflare/`:
+
+```bash
+npx wrangler d1 execute sambodhi-bookings --remote --command "SELECT reference_code, property, selection_name, guest_name, created_at FROM bookings ORDER BY created_at DESC LIMIT 10;"
+```
 
 ---
 
@@ -139,8 +176,11 @@ Open `http://localhost:3000` in your browser.
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start Next.js development server |
-| `npm run build` | Build optimized production bundle (`49` static/SSG + dynamic routes) |
+| `npm run build` | Build optimized production bundle (`51` static/SSG + dynamic routes) |
 | `npm run start` | Serve the production build |
+| `npm run cf:build` | Build Next.js + OpenNext bundle for Cloudflare Workers (`.open-next/`) |
+| `npm run cf:preview` | Build and preview locally in the Cloudflare Workers runtime (`wrangler dev`) |
+| `npm run cf:deploy` | Build and deploy the site to Cloudflare Workers (`wrangler deploy`) |
 | `npm run typecheck` | Run TypeScript compiler check (`tsc --noEmit`) |
 | `npm run lint` | Run ESLint (`next lint`) |
 | `npm test` | Run Vitest unit & component tests (`tests/unit/`) |

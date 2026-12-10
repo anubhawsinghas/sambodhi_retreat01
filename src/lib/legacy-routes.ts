@@ -23,6 +23,7 @@ const LEGACY_SHELL_ROUTES = new Set([
 
 export function isLegacyShellRoute(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return true;
   if (LEGACY_SHELL_ROUTES.has(pathname)) return true;
   if (pathname.startsWith('/blog/')) return true;
   if (pathname.startsWith('/bodhgaya/accommodations/')) return true;

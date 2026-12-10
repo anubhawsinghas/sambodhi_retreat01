@@ -4,6 +4,7 @@ import { Footer } from '@/components/layout/footer/Footer';
 import { FooterGate } from '@/components/layout/footer/FooterGate';
 import { Header } from '@/components/layout/header/Header';
 import { SiteMotionController } from '@/components/layout/SiteMotionController';
+import { CookieConsentBanner } from '@/components/shared/CookieConsentBanner';
 import { SITE_URL } from '@/lib/constants';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
@@ -59,6 +60,7 @@ export default function RootLayout({
         <FooterGate>
           <Footer />
         </FooterGate>
+        <CookieConsentBanner />
       </body>
     </html>
   );

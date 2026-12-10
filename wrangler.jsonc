@@ -15,7 +15,8 @@
     {
       "binding": "DB",
       "database_name": "sambodhi-bookings",
-      "database_id": "563aff8a-8241-4319-baa3-4a23069a8ed4"
+      "database_id": "563aff8a-8241-4319-baa3-4a23069a8ed4",
+      "migrations_dir": "cloudflare/migrations"
     }
   ]
 }

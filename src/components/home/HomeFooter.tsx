@@ -1,12 +1,25 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { NewsletterForm } from '@/components/shared/NewsletterForm';
 import { BRAND } from '@/data/brand';
+import { useLiveContent } from '@/lib/use-live-content';
 import styles from './HomeFooter.module.css';
 
 export function HomeFooter() {
   const year = new Date().getFullYear();
+  const liveContent = useLiveContent();
+  const bgProp = liveContent?.properties.find((p) => p.slug === 'bodhgaya');
+  const dhProp = liveContent?.properties.find((p) => p.slug === 'dhanbad');
+  const bgPhone = bgProp?.contact.phones[0] || '+91 74885 35210';
+  const bgEmail = bgProp?.contact.emails[0] || 'info@sambodhiretreat.com';
+  const dhPhone = dhProp?.contact.phones[0] || '+91 72800 23024';
+  const dhEmail = dhProp?.contact.emails[0] || 'infodhanbad@sambodhiretreat.com';
+  const bgAddress = bgProp?.contact.address || 'Hathiyar, Bodhgaya, Bihar 824231';
+  const dhAddress =
+    dhProp?.contact.address || 'Uttrayan NH-2, Jealgora, Gobindpur, Dhanbad 828109';
 
   return (
     <footer className={styles.footer}>
@@ -86,14 +99,20 @@ export function HomeFooter() {
 
               <div className={styles.contactBlock}>
                 <p>
-                  <a href="tel:+917488535210" className={styles.contactLink}>
-                    +91 74885 35210
+                  <a
+                    href={`tel:${bgPhone.replace(/\s+/g, '')}`}
+                    className={styles.contactLink}
+                  >
+                    {bgPhone}
                   </a>{' '}
                   <span className={styles.contactTag}>(Bodhgaya)</span>
                 </p>
                 <p>
-                  <a href="tel:+917280023024" className={styles.contactLink}>
-                    +91 72800 23024
+                  <a
+                    href={`tel:${dhPhone.replace(/\s+/g, '')}`}
+                    className={styles.contactLink}
+                  >
+                    {dhPhone}
                   </a>{' '}
                   <span className={styles.contactTag}>(Dhanbad)</span>
                 </p>
@@ -101,26 +120,20 @@ export function HomeFooter() {
 
               <div className={styles.contactBlock}>
                 <p>
-                  <a
-                    href="mailto:info@sambodhiretreat.com"
-                    className={styles.contactLink}
-                  >
-                    info@sambodhiretreat.com
+                  <a href={`mailto:${bgEmail}`} className={styles.contactLink}>
+                    {bgEmail}
                   </a>
                 </p>
                 <p>
-                  <a
-                    href="mailto:infodhanbad@sambodhiretreat.com"
-                    className={styles.contactLink}
-                  >
-                    infodhanbad@sambodhiretreat.com
+                  <a href={`mailto:${dhEmail}`} className={styles.contactLink}>
+                    {dhEmail}
                   </a>
                 </p>
               </div>
 
               <div className={styles.addressBlock}>
-                <p>Hathiyar, Bodhgaya, Bihar 824231</p>
-                <p>Uttrayan NH-2, Jealgora, Gobindpur, Dhanbad 828109</p>
+                <p>{bgAddress}</p>
+                <p>{dhAddress}</p>
               </div>
             </div>
           </div>

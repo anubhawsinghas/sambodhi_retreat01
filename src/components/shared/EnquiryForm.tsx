@@ -9,9 +9,11 @@ import styles from './EnquiryForm.module.css';
 
 export function EnquiryForm() {
   const [statusMessage, setStatusMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<EnquiryFormValues>({
     resolver: zodResolver(enquirySchema),
@@ -26,29 +28,47 @@ export function EnquiryForm() {
     },
   });
 
-  const onSubmit = (data: EnquiryFormValues) => {
-    const recipient =
-      data.property === 'dhanbad'
-        ? 'infodhanbad@sambodhiretreat.com'
-        : 'info@sambodhiretreat.com';
-    const subject = data.subject || `Enquiry (${data.property}) — Sambodhi Retreat`;
-    const body = [
-      `Destination: ${data.property === 'dhanbad' ? 'Dhanbad' : 'Bodhgaya'}`,
-      `Name: ${data.firstName} ${data.lastName}`,
-      `Email: ${data.email}`,
-      `Phone: ${data.phone}`,
-      '',
-      data.message,
-    ].join('\n');
+  const onSubmit = async (data: EnquiryFormValues) => {
+    setIsSubmitting(true);
+    setStatusMessage('');
+    try {
+      const res = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'contact',
+          property: data.property,
+          name: `${data.firstName} ${data.lastName}`.trim(),
+          email: data.email,
+          phone: data.phone,
+          subject: data.subject,
+          message: data.message,
+        }),
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        enquiry?: { referenceCode?: string };
+      } | null;
 
-    const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
+      if (!res.ok || !payload?.ok) {
+        setStatusMessage(
+          payload?.error || 'Unable to submit enquiry right now. Please try again.'
+        );
+        return;
+      }
 
-    setStatusMessage(
-      `Opening your mail app addressed to ${recipient}. No enquiry data is stored on this website.`
-    );
-    window.location.href = mailtoUrl;
+      setStatusMessage(
+        `Thank you! Your enquiry (${payload.enquiry?.referenceCode ?? 'submitted'}) has been received by our ${
+          data.property === 'dhanbad' ? 'Dhanbad' : 'Bodhgaya'
+        } team.`
+      );
+      reset();
+    } catch {
+      setStatusMessage('Network error while submitting enquiry. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -186,14 +206,13 @@ export function EnquiryForm() {
       </div>
 
       <div>
-        <Button type="submit" variant="primary">
-          Send Enquiry
+        <Button type="submit" variant="primary" disabled={isSubmitting}>
+          {isSubmitting ? 'Sending…' : 'Send Enquiry'}
         </Button>
       </div>
 
       <p className={styles.note}>
-        This opens your mail app with the enquiry addressed to the selected property desk;
-        nothing is stored on this page.
+        Your enquiry is routed directly to the selected Sambodhi Retreat concierge desk.
       </p>
 
       {statusMessage && (

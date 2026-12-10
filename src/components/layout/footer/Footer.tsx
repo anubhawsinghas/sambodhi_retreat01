@@ -1,11 +1,21 @@
+'use client';
+
 import Link from 'next/link';
 import { NewsletterForm } from '@/components/shared/NewsletterForm';
 import { BRAND } from '@/data/brand';
 import { DHANBAD_PROPERTY } from '@/data/properties/dhanbad';
+import { useLiveContent } from '@/lib/use-live-content';
 import styles from './Footer.module.css';
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const liveContent = useLiveContent();
+  const bgProp = liveContent?.properties.find((p) => p.slug === 'bodhgaya');
+  const dhProp = liveContent?.properties.find((p) => p.slug === 'dhanbad');
+  const bgPhone = bgProp?.contact.phones[0] || '+91 74885 35210';
+  const bgEmail = bgProp?.contact.emails[0] || 'info@sambodhiretreat.com';
+  const dhPhone = dhProp?.contact.phones[0] || '+91 72800 23024';
+  const dhEmail = dhProp?.contact.emails[0] || 'infodhanbad@sambodhiretreat.com';
 
   return (
     <footer className={styles.footer}>
@@ -18,14 +28,12 @@ export function Footer() {
               Jharkhand.
             </p>
             <p className={styles.blurb}>
-              Bodhgaya: <a href="tel:+917488535210">+91 74885 35210</a> &middot;{' '}
-              <a href="mailto:info@sambodhiretreat.com">info@sambodhiretreat.com</a>
+              Bodhgaya: <a href={`tel:${bgPhone.replace(/\s+/g, '')}`}>{bgPhone}</a> &middot;{' '}
+              <a href={`mailto:${bgEmail}`}>{bgEmail}</a>
             </p>
             <p className={styles.blurb}>
-              Dhanbad: <a href="tel:+917280023024">+91 72800 23024</a> &middot;{' '}
-              <a href="mailto:infodhanbad@sambodhiretreat.com">
-                infodhanbad@sambodhiretreat.com
-              </a>
+              Dhanbad: <a href={`tel:${dhPhone.replace(/\s+/g, '')}`}>{dhPhone}</a> &middot;{' '}
+              <a href={`mailto:${dhEmail}`}>{dhEmail}</a>
             </p>
           </div>
 

@@ -7,6 +7,7 @@ import {
   LIVE_MENU_ITEMS,
   type LiveMenuItem,
 } from '@/data/dining/live-menu';
+import { useLiveContent } from '@/lib/use-live-content';
 import styles from './LiveMenu.module.css';
 
 type DietFilter = 'all' | 'veg' | 'non-veg';
@@ -25,6 +26,8 @@ function DietIcon({ diet }: { diet: LiveMenuItem['diet'] }) {
 }
 
 export function LiveMenuClient() {
+  const liveContent = useLiveContent();
+  const activeMenuItems = liveContent?.menuItems ?? LIVE_MENU_ITEMS;
   const [dietFilter, setDietFilter] = useState<DietFilter>('all');
   const [bestsellerOnly, setBestsellerOnly] = useState(false);
   const [query, setQuery] = useState('');
@@ -35,7 +38,7 @@ export function LiveMenuClient() {
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return LIVE_MENU_ITEMS.filter((item) => {
+    return activeMenuItems.filter((item) => {
       if (dietFilter === 'veg' && item.diet === 'non-veg') return false;
       if (dietFilter === 'non-veg' && item.diet === 'veg') return false;
       if (bestsellerOnly && !item.bestseller) return false;
@@ -45,7 +48,7 @@ export function LiveMenuClient() {
         item.category.toLowerCase().includes(q)
       );
     });
-  }, [dietFilter, bestsellerOnly, query]);
+  }, [activeMenuItems, dietFilter, bestsellerOnly, query]);
 
   const groupedSections = useMemo(() => {
     return LIVE_MENU_GROUPS.map((g) => ({

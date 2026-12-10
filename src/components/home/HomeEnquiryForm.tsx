@@ -16,9 +16,11 @@ import styles from './HomeEnquiryForm.module.css';
 
 export function HomeEnquiryForm() {
   const [statusMessage, setStatusMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<HomeEnquiryFormValues>({
     resolver: zodResolver(homeEnquirySchema),
@@ -31,29 +33,45 @@ export function HomeEnquiryForm() {
     },
   });
 
-  const onSubmit = (data: HomeEnquiryFormValues) => {
-    const recipient =
-      data.property === 'dhanbad'
-        ? 'infodhanbad@sambodhiretreat.com'
-        : 'info@sambodhiretreat.com';
-    const subject = `Retreat Enquiry (${data.property === 'dhanbad' ? 'Dhanbad' : 'Bodhgaya'}) — ${data.fullName}`;
-    const body = [
-      `Destination: ${data.property === 'dhanbad' ? 'Sambodhi Dhanbad' : 'Sambodhi Bodhgaya'}`,
-      `Full Name: ${data.fullName}`,
-      `Email: ${data.email}`,
-      `Phone: ${data.phone}`,
-      '',
-      data.message,
-    ].join('\n');
+  const onSubmit = async (data: HomeEnquiryFormValues) => {
+    setIsSubmitting(true);
+    setStatusMessage('');
+    try {
+      const res = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'home',
+          property: data.property,
+          name: data.fullName,
+          email: data.email,
+          phone: data.phone,
+          subject: `Homepage Enquiry (${data.property === 'dhanbad' ? 'Dhanbad' : 'Bodhgaya'})`,
+          message: data.message,
+        }),
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        enquiry?: { referenceCode?: string };
+      } | null;
 
-    const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
+      if (!res.ok || !payload?.ok) {
+        setStatusMessage(
+          payload?.error || 'Unable to submit enquiry right now. Please try again.'
+        );
+        return;
+      }
 
-    setStatusMessage(
-      `Opening your mail app addressed to ${recipient}. No enquiry data is stored on this website.`
-    );
-    window.location.href = mailtoUrl;
+      setStatusMessage(
+        `Thank you! Your enquiry (${payload.enquiry?.referenceCode ?? 'submitted'}) has been received.`
+      );
+      reset();
+    } catch {
+      setStatusMessage('Network error while submitting enquiry. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -175,8 +193,8 @@ export function HomeEnquiryForm() {
         )}
       </div>
 
-      <button type="submit" className={styles.submitBtn}>
-        <span>Send Inquiry</span>
+      <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
+        <span>{isSubmitting ? 'Sending…' : 'Send Inquiry'}</span>
         <ArrowRight size={16} aria-hidden="true" />
       </button>
 

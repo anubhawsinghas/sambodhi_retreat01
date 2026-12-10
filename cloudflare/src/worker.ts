@@ -31,7 +31,7 @@ interface BookingPayload {
 function corsHeaders(env: Env): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Booking-Secret',
   };
 }
@@ -191,6 +191,142 @@ const worker = {
               .all();
 
       return jsonResponse({ ok: true, bookings: result.results }, 200, env);
+    }
+
+    if (request.method === 'PATCH' && url.pathname.startsWith('/bookings/')) {
+      if (!env.ADMIN_API_TOKEN) {
+        return jsonResponse({ ok: false, error: 'Admin updates are not enabled' }, 403, env);
+      }
+
+      const auth = request.headers.get('authorization');
+      if (auth !== `Bearer ${env.ADMIN_API_TOKEN}`) {
+        return jsonResponse({ ok: false, error: 'Unauthorized' }, 401, env);
+      }
+
+      const bookingId = decodeURIComponent(url.pathname.slice('/bookings/'.length));
+      if (!bookingId) {
+        return jsonResponse({ ok: false, error: 'Missing booking id' }, 400, env);
+      }
+
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, env);
+      }
+
+      const status = (body as { status?: unknown })?.status;
+      if (
+        status !== 'pending' &&
+        status !== 'confirmed' &&
+        status !== 'checked_in' &&
+        status !== 'completed' &&
+        status !== 'cancelled'
+      ) {
+        return jsonResponse({ ok: false, error: 'Invalid booking status' }, 400, env);
+      }
+
+      await env.DB.prepare('UPDATE bookings SET status = ? WHERE id = ?')
+        .bind(status, bookingId)
+        .run();
+
+      return jsonResponse({ ok: true, id: bookingId, status }, 200, env);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/telemetry/consent') {
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, env);
+      }
+
+      const raw = (body ?? {}) as Record<string, unknown>;
+      const id = typeof raw.id === 'string' && raw.id ? raw.id : crypto.randomUUID();
+      const choice =
+        raw.consentChoice === 'all' ||
+        raw.consentChoice === 'essential' ||
+        raw.consentChoice === 'custom'
+          ? raw.consentChoice
+          : 'essential';
+      const createdAt =
+        typeof raw.createdAt === 'string' && raw.createdAt
+          ? raw.createdAt
+          : new Date().toISOString();
+
+      await env.DB.prepare(
+        `INSERT INTO visitor_consent_events (
+          id, consent_choice, analytics_enabled, personalization_enabled,
+          preferred_property, device_type, viewport_width, connection_type,
+          reduced_motion, timezone, landing_path, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          id,
+          choice,
+          raw.analyticsEnabled ? 1 : 0,
+          raw.personalizationEnabled ? 1 : 0,
+          typeof raw.preferredProperty === 'string' ? raw.preferredProperty : null,
+          typeof raw.deviceType === 'string' ? raw.deviceType : null,
+          typeof raw.viewportWidth === 'number' ? raw.viewportWidth : null,
+          typeof raw.connectionType === 'string' ? raw.connectionType : null,
+          raw.reducedMotion ? 1 : 0,
+          typeof raw.timezone === 'string' ? raw.timezone : null,
+          typeof raw.landingPath === 'string' ? raw.landingPath : null,
+          createdAt
+        )
+        .run();
+
+      return jsonResponse({ ok: true, id }, 201, env);
+    }
+
+    if (request.method === 'GET' && url.pathname === '/db-info') {
+      if (!env.ADMIN_API_TOKEN) {
+        return jsonResponse({ ok: false, error: 'Admin listing is not enabled' }, 403, env);
+      }
+      const auth = request.headers.get('authorization');
+      if (auth !== `Bearer ${env.ADMIN_API_TOKEN}`) {
+        return jsonResponse({ ok: false, error: 'Unauthorized' }, 401, env);
+      }
+
+      const schema = await env.DB.prepare(
+        "SELECT name, type FROM sqlite_master WHERE type IN ('table', 'index') AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type, name"
+      ).all<{ name: string; type: string }>();
+
+      const tables = schema.results.filter((r) => r.type === 'table').map((r) => r.name);
+      const indexes = schema.results.filter((r) => r.type === 'index').map((r) => r.name);
+
+      return jsonResponse(
+        {
+          ok: true,
+          info: {
+            connected: true,
+            mode: 'worker',
+            databaseName: 'sambodhi-bookings',
+            databaseId: '563aff8a-8241-4319-baa3-4a23069a8ed4',
+            tables,
+            indexes,
+            bookingsCount: 0,
+            consentEventsCount: 0,
+            bookingsByStatus: {},
+            bookingsByProperty: {},
+            consentSummary: {
+              total: 0,
+              acceptAll: 0,
+              essentialOnly: 0,
+              custom: 0,
+              analyticsOptIn: 0,
+              personalizationOptIn: 0,
+              devices: {},
+              preferredProperties: {},
+            },
+            recentConsents: [],
+            error: null,
+          },
+        },
+        200,
+        env
+      );
     }
 
     return jsonResponse({ ok: false, error: 'Not found' }, 404, env);
