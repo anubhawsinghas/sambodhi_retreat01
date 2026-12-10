@@ -71,50 +71,55 @@ export function AmenitiesSection({
 
           if (imageEls.length <= 1) return;
 
+          const stepCount = imageEls.length - 1;
           const tl = gsap.timeline({
             defaults: { ease: 'power2.inOut', duration: 1 },
             scrollTrigger: {
               trigger: sectionEl,
               start: 'top top',
-              end: () => `+=${(imageEls.length - 1) * 100}%`,
+              end: () => `+=${stepCount * 55}%`,
               pin: true,
-              scrub: 0.85,
+              scrub: 0.45,
+              snap: {
+                snapTo: 1 / stepCount,
+                duration: { min: 0.22, max: 0.45 },
+                delay: 0.04,
+                ease: 'power2.inOut',
+                inertia: false,
+              },
               anticipatePin: 1,
               invalidateOnRefresh: true,
             },
           });
 
-          for (let i = 0; i < imageEls.length - 1; i++) {
+          for (let i = 0; i < stepCount; i++) {
             const outImg = imageEls[i]!;
             const inImg = imageEls[i + 1]!;
             const outText = textEls[i]!;
             const inText = textEls[i + 1]!;
-            const stepLabel = `amenity-step-${i}`;
 
-            tl.addLabel(stepLabel)
+            tl.addLabel(`amenity-step-${i}`, i)
               .to(
                 outImg,
-                { xPercent: -100, autoAlpha: 0, duration: 1 },
-                stepLabel
+                { xPercent: -100, autoAlpha: 0, duration: 0.85 },
+                i
               )
               .to(
                 inImg,
-                { xPercent: 0, autoAlpha: 1, duration: 1 },
-                `${stepLabel}+=0.12`
+                { xPercent: 0, autoAlpha: 1, duration: 0.88 },
+                i + 0.12
               )
               .to(
                 outText,
-                { y: -22, autoAlpha: 0, pointerEvents: 'none', duration: 0.65 },
-                stepLabel
+                { y: -22, autoAlpha: 0, pointerEvents: 'none', duration: 0.55 },
+                i
               )
               .to(
                 inText,
-                { y: 0, autoAlpha: 1, pointerEvents: 'auto', duration: 0.75 },
-                `${stepLabel}+=0.28`
+                { y: 0, autoAlpha: 1, pointerEvents: 'auto', duration: 0.72 },
+                i + 0.28
               );
           }
-
-          tl.to({}, { duration: 0.25 });
         }, sectionEl);
 
         return () => ctx.revert();
