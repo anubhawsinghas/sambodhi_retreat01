@@ -216,6 +216,8 @@ function getNights(checkIn: string | null, checkOut: string | null): number | nu
   return diff > 0 ? diff : null;
 }
 
+const READ_NOTIFICATIONS_KEY = 'sambodhi_admin_read_notifications_v1';
+
 function csvEscape(value: string | null | undefined): string {
   const safe = (value ?? '').replace(/"/g, '""');
   return `"${safe}"`;
@@ -271,6 +273,36 @@ export function AdminDashboardClient({
   const knownEnquiryIdsRef = useRef<Set<string>>(
     new Set(data.initialEnquiries.map((e) => e.id))
   );
+  const readIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(READ_NOTIFICATIONS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        const readSet = new Set(parsed.filter((v): v is string => typeof v === 'string'));
+        readIdsRef.current = readSet;
+        setUnreadBookingIds((prev) => prev.filter((id) => !readSet.has(id)));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const markNotificationsRead = (ids: string[]) => {
+    if (ids.length === 0) return;
+    for (const id of ids) {
+      readIdsRef.current.add(id);
+    }
+    try {
+      const serialized = JSON.stringify(Array.from(readIdsRef.current).slice(-500));
+      localStorage.setItem(READ_NOTIFICATIONS_KEY, serialized);
+    } catch {
+      // Ignore storage quota errors
+    }
+    setUnreadBookingIds((prev) => prev.filter((id) => !ids.includes(id)));
+  };
 
   // Lock background page scroll while an overlay modal is open
   useEffect(() => {
@@ -905,7 +937,7 @@ export function AdminDashboardClient({
                       <button
                         type="button"
                         className={`${styles.btn} ${styles.btnCompact}`}
-                        onClick={() => setUnreadBookingIds([])}
+                        onClick={() => markNotificationsRead(unreadBookingIds)}
                       >
                         Mark all read
                       </button>
@@ -932,9 +964,7 @@ export function AdminDashboardClient({
                             onClick={() => {
                               setNotificationsOpen(false);
                               setSelectedBooking(b);
-                              setUnreadBookingIds((prev) =>
-                                prev.filter((id) => id !== b.id)
-                              );
+                              markNotificationsRead([b.id]);
                             }}
                           >
                             <div className={styles.notificationTitle}>
