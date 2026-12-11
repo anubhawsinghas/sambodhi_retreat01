@@ -9,21 +9,54 @@ import styles from './NewsletterForm.module.css';
 
 export function NewsletterForm({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
   const [statusMessage, setStatusMessage] = useState<string>('');
+  const [submitError, setSubmitError] = useState<string>('');
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<NewsletterFormValues>({
     resolver: zodResolver(newsletterSchema),
     defaultValues: { email: '', consent: undefined },
   });
 
-  const onSubmit = (data: NewsletterFormValues) => {
-    setStatusMessage(
-      `Thank you (${data.email}). Note: online newsletter storage is not active yet — please email info@sambodhiretreat.com for updates.`
-    );
-    reset();
+  const onSubmit = async (data: NewsletterFormValues) => {
+    setStatusMessage('');
+    setSubmitError('');
+
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: data.email,
+          consent: data.consent,
+          source: 'footer',
+        }),
+      });
+
+      const payload = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        alreadySubscribed?: boolean;
+        error?: string;
+      } | null;
+
+      if (!res.ok || !payload?.ok) {
+        setSubmitError(
+          payload?.error || 'Unable to subscribe right now. Please try again.'
+        );
+        return;
+      }
+
+      setStatusMessage(
+        payload.alreadySubscribed
+          ? `${data.email} is already subscribed to Sambodhi Retreat updates.`
+          : `Thank you (${data.email}). You are now subscribed to Sambodhi Retreat updates.`
+      );
+      reset();
+    } catch {
+      setSubmitError('Network error while subscribing. Please try again.');
+    }
   };
 
   return (
@@ -44,15 +77,21 @@ export function NewsletterForm({ variant = 'dark' }: { variant?: 'dark' | 'light
           placeholder="Enter your email"
           aria-invalid={Boolean(errors.email)}
           className={styles.input}
+          disabled={isSubmitting}
           {...register('email')}
         />
-        <button type="submit" className={styles.submitBtn}>
-          Send
+        <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
+          {isSubmitting ? 'Saving…' : 'Send'}
         </button>
       </div>
 
       <label className={styles.consentLabel}>
-        <input type="checkbox" className={styles.checkbox} {...register('consent')} />
+        <input
+          type="checkbox"
+          className={styles.checkbox}
+          disabled={isSubmitting}
+          {...register('consent')}
+        />
         <span>
           I accept the{' '}
           <Link href="/privacy-policy" className={styles.policyLink}>
@@ -70,6 +109,11 @@ export function NewsletterForm({ variant = 'dark' }: { variant?: 'dark' | 'light
       {!errors.email && errors.consent && (
         <p role="alert" className={styles.error}>
           {errors.consent.message}
+        </p>
+      )}
+      {submitError && (
+        <p role="alert" className={styles.error}>
+          {submitError}
         </p>
       )}
       {statusMessage && (

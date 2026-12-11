@@ -177,84 +177,88 @@ export default function HomePage() {
           <div id="discover-cards" className={styles.destGrid}>
             {/* Card 01: Bodhgaya */}
             <HomeReveal variant="clip-reveal">
-              <article className={styles.destCard} data-cursor-label="Explore Bodhgaya">
-                <Image
-                  src="/images/bodhgaya/destination.webp"
-                  alt="Sambodhi Bodhgaya retreat grounds and architecture"
-                  fill
-                  sizes="(max-width: 767px) 100vw, 48vw"
-                  className={styles.coverImage}
-                />
-                <div className={styles.destScrim} aria-hidden="true" />
+              <Link
+                href="/bodhgaya"
+                aria-label="Explore Bodhgaya"
+                className={styles.destCardLink}
+              >
+                <article className={styles.destCard} data-cursor-label="Explore Bodhgaya">
+                  <Image
+                    src="/images/bodhgaya/destination.webp"
+                    alt="Sambodhi Bodhgaya retreat grounds and architecture"
+                    fill
+                    sizes="(max-width: 767px) 100vw, 48vw"
+                    className={styles.coverImage}
+                  />
+                  <div className={styles.destScrim} aria-hidden="true" />
 
-                <div className={styles.destCardInner}>
-                  <div className={styles.destCardTop}>
-                    <span className={styles.destBadge}>01 / Bodhgaya</span>
-                    <span className={styles.destStatePill}>Bihar</span>
-                  </div>
-
-                  <div className={styles.destCardBottom}>
-                    <div className={styles.destIconRing} aria-hidden="true">
-                      <Flower2 size={20} strokeWidth={1.4} />
+                  <div className={styles.destCardInner}>
+                    <div className={styles.destCardTop}>
+                      <span className={styles.destBadge}>01 / Bodhgaya</span>
+                      <span className={styles.destStatePill}>Bihar</span>
                     </div>
-                    <h3 className={styles.destTitle}>Bodhgaya</h3>
-                    <p className={styles.destSub}>The Land of Enlightenment</p>
-                    <p className={styles.destNote}>
-                      Sixty rooms &amp; cottages set between the Falgu river and
-                      the Mahabodhi heritage corridor.
-                    </p>
-                    <Link
-                      href="/bodhgaya"
-                      aria-label="Explore Bodhgaya"
-                      className={styles.destExploreLink}
-                    >
-                      <span>Explore Bodhgaya</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
+
+                    <div className={styles.destCardBottom}>
+                      <div className={styles.destIconRing} aria-hidden="true">
+                        <Flower2 size={20} strokeWidth={1.4} />
+                      </div>
+                      <h3 className={styles.destTitle}>Bodhgaya</h3>
+                      <p className={styles.destSub}>The Land of Enlightenment</p>
+                      <p className={styles.destNote}>
+                        Sixty rooms &amp; cottages set between the Falgu river and
+                        the Mahabodhi heritage corridor.
+                      </p>
+                      <span className={styles.destExploreLink}>
+                        <span>Explore Bodhgaya</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </Link>
             </HomeReveal>
 
             {/* Card 02: Dhanbad */}
             <HomeReveal delay={0.12} variant="clip-reveal">
-              <article className={styles.destCard} data-cursor-label="Explore Dhanbad">
-                <Image
-                  src="/images/dhanbad/destination.webp"
-                  alt="Sambodhi Dhanbad property exterior illuminated at dusk"
-                  fill
-                  sizes="(max-width: 767px) 100vw, 48vw"
-                  className={styles.coverImage}
-                />
-                <div className={styles.destScrim} aria-hidden="true" />
+              <Link
+                href="/dhanbad"
+                aria-label="Explore Dhanbad"
+                className={styles.destCardLink}
+              >
+                <article className={styles.destCard} data-cursor-label="Explore Dhanbad">
+                  <Image
+                    src="/images/dhanbad/destination.webp"
+                    alt="Sambodhi Dhanbad property exterior illuminated at dusk"
+                    fill
+                    sizes="(max-width: 767px) 100vw, 48vw"
+                    className={styles.coverImage}
+                  />
+                  <div className={styles.destScrim} aria-hidden="true" />
 
-                <div className={styles.destCardInner}>
-                  <div className={styles.destCardTop}>
-                    <span className={styles.destBadge}>02 / Dhanbad</span>
-                    <span className={styles.destStatePill}>Jharkhand</span>
-                  </div>
-
-                  <div className={styles.destCardBottom}>
-                    <div className={styles.destIconRing} aria-hidden="true">
-                      <Mountain size={20} strokeWidth={1.4} />
+                  <div className={styles.destCardInner}>
+                    <div className={styles.destCardTop}>
+                      <span className={styles.destBadge}>02 / Dhanbad</span>
+                      <span className={styles.destStatePill}>Jharkhand</span>
                     </div>
-                    <h3 className={styles.destTitle}>Dhanbad</h3>
-                    <p className={styles.destSub}>A Peaceful Urban Escape</p>
-                    <p className={styles.destNote}>
-                      Rooms, tree &amp; honeymoon cottages, Bit &amp; Bits
-                      Café, and convention lawns in Jealgora, Dhanbad.
-                    </p>
-                    <Link
-                      href="/dhanbad"
-                      aria-label="Explore Dhanbad"
-                      className={styles.destExploreLink}
-                    >
-                      <span>Explore Dhanbad</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
+
+                    <div className={styles.destCardBottom}>
+                      <div className={styles.destIconRing} aria-hidden="true">
+                        <Mountain size={20} strokeWidth={1.4} />
+                      </div>
+                      <h3 className={styles.destTitle}>Dhanbad</h3>
+                      <p className={styles.destSub}>A Peaceful Urban Escape</p>
+                      <p className={styles.destNote}>
+                        Rooms, tree &amp; honeymoon cottages, Bit &amp; Bits
+                        Café, and convention lawns in Jealgora, Dhanbad.
+                      </p>
+                      <span className={styles.destExploreLink}>
+                        <span>Explore Dhanbad</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </Link>
             </HomeReveal>
           </div>
         </div>

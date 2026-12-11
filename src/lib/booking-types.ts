@@ -61,6 +61,22 @@ export interface AdminEnquiryRecord {
   createdAt: string;
 }
 
+export type NewsletterSubscriberStatus = 'subscribed' | 'unsubscribed';
+
+export const NEWSLETTER_STATUSES: readonly NewsletterSubscriberStatus[] = [
+  'subscribed',
+  'unsubscribed',
+] as const;
+
+export interface AdminNewsletterRecord {
+  id: string;
+  email: string;
+  source: string;
+  status: NewsletterSubscriberStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type ConsentChoice = 'all' | 'essential' | 'custom';
 
 export interface VisitorConsentPayload {

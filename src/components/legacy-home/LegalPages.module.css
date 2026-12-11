@@ -1,6 +1,6 @@
 .lightSection {
   position: relative;
-  padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8.5rem);
+  padding: clamp(4.5rem, 8vw, 7rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5.5rem, 9vw, 8.5rem);
   background-color: #f2eee8;
   color: #12241e;
 }
@@ -20,7 +20,7 @@
 }
 
 .wrap {
-  max-width: 72rem;
+  max-width: 74rem;
   margin-inline: auto;
 }
 
@@ -93,69 +93,286 @@
   color: #c6a667;
 }
 
-.noticeCard {
-  padding: 1.35rem 1.65rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(169, 138, 74, 0.45);
-  background-color: #faf9f5;
-  font-size: 0.94rem;
-  line-height: 1.7;
-  color: #284b39;
-  margin-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
+.leadText {
+  margin: 0;
+  max-width: 48rem;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: #3f4e45;
 }
 
-.clausesGrid {
+/* Metadata Strip */
+.policyMetaBar {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-
-@media (min-width: 820px) {
-  .clausesGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.clauseCard {
-  padding: clamp(1.5rem, 3vw, 2.2rem);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem 1.75rem;
+  margin: 2rem 0 clamp(2.5rem, 5vw, 3.75rem);
+  padding: 1.25rem 1.6rem;
   border-radius: 1rem;
   border: 1px solid rgba(18, 36, 30, 0.14);
   background-color: #faf9f5;
 }
 
-.clauseNum {
-  display: block;
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 1.45rem;
-  font-style: italic;
-  color: #a98a4a;
-  margin-bottom: 0.65rem;
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-.clauseTitle {
-  margin: 0 0 0.65rem;
+.metaLabel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a98a4a;
+}
+
+.metaValue {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.55rem;
+  font-size: 1.08rem;
   font-weight: 500;
   color: #12241e;
 }
 
-.clauseBody {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.72;
-  color: #4e5c52;
+/* Two-Column Editorial Policy Layout */
+.policyLayout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
 }
 
-.clauseBody a {
+@media (min-width: 960px) {
+  .policyLayout {
+    grid-template-columns: 18.5rem minmax(0, 1fr);
+  }
+}
+
+.policySidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .policySidebar {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+.tocCard {
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(18, 36, 30, 0.14);
+  background-color: #faf9f5;
+}
+
+.tocTitle {
+  margin: 0 0 1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #a98a4a;
+}
+
+.tocList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tocLink {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #284b39;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tocLink:hover {
+  color: #12241e;
+  border-bottom-color: rgba(169, 138, 74, 0.45);
+}
+
+.tocNum {
+  font-family: var(--font-display, Georgia, serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #a98a4a;
+  flex-shrink: 0;
+}
+
+.sideSupportCard {
+  padding: 1.4rem 1.5rem;
+  border-radius: 1rem;
+  background-color: #17291e;
+  color: #faf9f5;
+}
+
+.sideSupportTitle {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.28rem;
+  font-weight: 500;
+  color: #faf9f5;
+}
+
+.sideSupportBody {
+  margin: 0 0 0.9rem;
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: rgba(250, 249, 245, 0.82);
+}
+
+.sideSupportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c6a667;
+  text-decoration: none;
+}
+
+.sideSupportLink:hover {
+  color: #e3c992;
+}
+
+/* Main Legal Sections */
+.policyBodyCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.policySection {
+  scroll-margin-top: 6.5rem;
+  padding: clamp(1.6rem, 3vw, 2.35rem);
+  border-radius: 1rem;
+  border: 1px solid rgba(18, 36, 30, 0.12);
+  background-color: #faf9f5;
+}
+
+.policySectionHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  margin-bottom: 0.95rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(18, 36, 30, 0.1);
+}
+
+.clauseNum {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.35rem;
+  font-style: italic;
+  color: #a98a4a;
+  flex-shrink: 0;
+}
+
+.clauseTitle {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.38rem, 2.2vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #12241e;
+}
+
+.clauseBody {
+  margin: 0 0 0.95rem;
+  font-size: 0.96rem;
+  line-height: 1.76;
+  color: #3f4e45;
+}
+
+.clauseBody:last-child {
+  margin-bottom: 0;
+}
+
+.clauseBody a,
+.policyList a {
   color: #17291e;
+  font-weight: 500;
   text-decoration: none;
   border-bottom: 1px solid rgba(23, 41, 30, 0.3);
 }
 
-.clauseBody a:hover {
+.clauseBody a:hover,
+.policyList a:hover {
   color: #a98a4a;
   border-bottom-color: #a98a4a;
+}
+
+.policyList {
+  margin: 0.5rem 0 0.95rem;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #3f4e45;
+}
+
+.policyList:last-child {
+  margin-bottom: 0;
+}
+
+.policyList li::marker {
+  color: #a98a4a;
+}
+
+/* Cancellation Schedule Tiers */
+.tierGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 680px) {
+  .tierGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tierCard {
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(18, 36, 30, 0.12);
+  background-color: #f2eee8;
+}
+
+.tierWindow {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a98a4a;
+}
+
+.tierRule {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.6;
+  color: #12241e;
 }
 
 /* Sage Desks Band */
@@ -176,7 +393,7 @@
   padding: clamp(1.5rem, 3vw, 2.1rem);
   border-radius: 1rem;
   border: 1px solid rgba(18, 36, 30, 0.16);
-  background-color: rgba(242, 238, 232, 0.6);
+  background-color: rgba(242, 238, 232, 0.7);
 }
 
 .deskName {
@@ -198,6 +415,11 @@
   color: #12241e;
   text-decoration: none;
   border-bottom: 1px solid rgba(18, 36, 30, 0.28);
+}
+
+.deskMeta a:hover {
+  color: #a98a4a;
+  border-bottom-color: #a98a4a;
 }
 
 /* Green Policy Links Band */

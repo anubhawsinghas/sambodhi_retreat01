@@ -39,12 +39,15 @@ import type { BlogPostIndexItem, SocialLinksMap } from '@/lib/cms-overrides';
 import {
   BOOKING_STATUSES,
   ENQUIRY_STATUSES,
+  NEWSLETTER_STATUSES,
   type AdminBookingRecord,
   type AdminEnquiryRecord,
+  type AdminNewsletterRecord,
   type BookingStatus,
   type BookingStorageMode,
   type CloudflareDbInfo,
   type EnquiryStatus,
+  type NewsletterSubscriberStatus,
 } from '@/lib/booking-types';
 import type { Property, VerificationStatus } from '@/types/content';
 import { AdminContentModals, type ContentModalState } from './AdminContentModals';
@@ -245,6 +248,9 @@ export function AdminDashboardClient({
 
   const [bookings, setBookings] = useState<AdminBookingRecord[]>(data.initialBookings);
   const [enquiries, setEnquiries] = useState<AdminEnquiryRecord[]>(data.initialEnquiries);
+  const [newsletter, setNewsletter] = useState<AdminNewsletterRecord[]>(
+    data.initialNewsletter
+  );
   const [users, setUsers] = useState<PublicAdminUser[]>(data.initialUsers);
   const [userModal, setUserModal] = useState<UserModalState>(null);
   const [isSavingUser, setIsSavingUser] = useState(false);
@@ -272,6 +278,9 @@ export function AdminDashboardClient({
   );
   const knownEnquiryIdsRef = useRef<Set<string>>(
     new Set(data.initialEnquiries.map((e) => e.id))
+  );
+  const knownNewsletterIdsRef = useRef<Set<string>>(
+    new Set(data.initialNewsletter.map((n) => n.id))
   );
   const readIdsRef = useRef<Set<string>>(new Set());
 
@@ -319,9 +328,10 @@ export function AdminDashboardClient({
     const pollBookings = async () => {
       if (document.visibilityState !== 'visible') return;
       try {
-        const [res, enqRes] = await Promise.all([
+        const [res, enqRes, nlRes] = await Promise.all([
           fetch('/api/admin/bookings?limit=100', { cache: 'no-store' }),
           fetch('/api/admin/enquiries?limit=100', { cache: 'no-store' }),
+          fetch('/api/admin/newsletter?limit=200', { cache: 'no-store' }),
         ]);
         if (res.ok) {
           const payload = (await res.json()) as {
@@ -372,6 +382,27 @@ export function AdminDashboardClient({
               );
             }
             setEnquiries(incomingEnq);
+          }
+        }
+
+        if (nlRes.ok) {
+          const nlPayload = (await nlRes.json()) as {
+            ok?: boolean;
+            subscribers?: AdminNewsletterRecord[];
+          };
+          if (nlPayload.ok && nlPayload.subscribers) {
+            const incomingNl = nlPayload.subscribers;
+            const newNl = incomingNl.filter(
+              (n) => !knownNewsletterIdsRef.current.has(n.id)
+            );
+            if (newNl.length > 0) {
+              for (const item of newNl) {
+                knownNewsletterIdsRef.current.add(item.id);
+              }
+              const latestNl = newNl[0]!;
+              setCmsNotice(`New newsletter subscriber: ${latestNl.email}.`);
+            }
+            setNewsletter(incomingNl);
           }
         }
       } catch {
@@ -638,6 +669,33 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleNewsletterStatusChange = async (
+    id: string,
+    nextStatus: NewsletterSubscriberStatus
+  ) => {
+    setBookingsError(null);
+    try {
+      const res = await fetch('/api/admin/newsletter', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: nextStatus }),
+      });
+      if (!res.ok) {
+        setBookingsError('Unable to update newsletter subscriber status.');
+        return;
+      }
+      setNewsletter((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? { ...item, status: nextStatus, updatedAt: new Date().toISOString() }
+            : item
+        )
+      );
+    } catch {
+      setBookingsError('Network error while updating newsletter subscriber status.');
+    }
+  };
+
   const handleStatusChange = async (id: string, nextStatus: BookingStatus) => {
     setUpdatingBookingId(id);
     setBookingsError(null);
@@ -665,47 +723,101 @@ export function AdminDashboardClient({
     }
   };
 
-  const handleExportCsv = () => {
-    const header = [
-      'Reference Code',
-      'Property',
-      'Stay Type',
-      'Selection',
-      'Check In',
-      'Check Out',
-      'Guests',
-      'Guest Name',
-      'Guest Email',
-      'Guest Phone',
-      'Status',
-      'Notes',
-      'Created At',
-    ].join(',');
-    const rows = filteredBookings.map((b) =>
-      [
-        csvEscape(b.referenceCode),
-        csvEscape(b.property),
-        csvEscape(b.stayType),
-        csvEscape(b.selectedName),
-        csvEscape(b.checkIn),
-        csvEscape(b.checkOut),
-        csvEscape(b.guests),
-        csvEscape(b.guestName),
-        csvEscape(b.guestEmail),
-        csvEscape(b.guestPhone),
-        csvEscape(b.status),
-        csvEscape(b.notes),
-        csvEscape(b.createdAt),
-      ].join(',')
-    );
-    const csv = [header, ...rows].join('\n');
+  const downloadCsv = (
+    filenamePrefix: string,
+    headers: string[],
+    rows: Array<Array<string | null | undefined>>
+  ) => {
+    const headerLine = headers.map((h) => csvEscape(h)).join(',');
+    const bodyLines = rows.map((row) => row.map((cell) => csvEscape(cell)).join(','));
+    const csv = [headerLine, ...bodyLines].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `sambodhi-bookings-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `${filenamePrefix}-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportCsv = () => {
+    downloadCsv(
+      'sambodhi-bookings',
+      [
+        'Reference Code',
+        'Property',
+        'Stay Type',
+        'Selection',
+        'Check In',
+        'Check Out',
+        'Guests',
+        'Guest Name',
+        'Guest Email',
+        'Guest Phone',
+        'Status',
+        'Notes',
+        'Created At',
+      ],
+      filteredBookings.map((b) => [
+        b.referenceCode,
+        b.property,
+        b.stayType,
+        b.selectedName,
+        b.checkIn,
+        b.checkOut,
+        b.guests,
+        b.guestName,
+        b.guestEmail,
+        b.guestPhone,
+        b.status,
+        b.notes,
+        b.createdAt,
+      ])
+    );
+  };
+
+  const handleExportEnquiriesCsv = () => {
+    downloadCsv(
+      'sambodhi-enquiries',
+      [
+        'Reference Code',
+        'Source',
+        'Property',
+        'Guest Name',
+        'Email',
+        'Phone',
+        'Subject',
+        'Message',
+        'Status',
+        'Created At',
+      ],
+      enquiries.map((e) => [
+        e.referenceCode,
+        e.source,
+        e.property,
+        e.name,
+        e.email,
+        e.phone,
+        e.subject,
+        e.message,
+        e.status,
+        e.createdAt,
+      ])
+    );
+  };
+
+  const handleExportNewsletterCsv = () => {
+    downloadCsv(
+      'sambodhi-newsletter',
+      ['Email', 'Source', 'Status', 'Subscribed At', 'Updated At'],
+      newsletter.map((sub) => [
+        sub.email,
+        sub.source,
+        sub.status,
+        sub.createdAt,
+        sub.updatedAt,
+      ])
+    );
   };
 
   const storageBadge = getStorageLabel(storageMode);
@@ -2431,6 +2543,15 @@ export function AdminDashboardClient({
                     {enquiries.length} enquiries submitted from /contact and the homepage
                   </p>
                 </div>
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.btnPrimary}`}
+                  onClick={handleExportEnquiriesCsv}
+                  disabled={enquiries.length === 0}
+                >
+                  <Download size={15} />
+                  <span>Export CSV ({enquiries.length})</span>
+                </button>
               </div>
               {enquiries.length === 0 ? (
                 <div className={styles.emptyState}>
@@ -2489,6 +2610,79 @@ export function AdminDashboardClient({
                             </select>
                           </td>
                           <td>{formatDate(enq.createdAt)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          ) : null}
+
+          {activeTab === 'bookings' ? (
+            <section className={styles.card}>
+              <div className={styles.cardHeader}>
+                <div>
+                  <h2 className={styles.cardTitle}>Newsletter Subscribers</h2>
+                  <p className={styles.cardDesc}>
+                    {newsletter.filter((n) => n.status === 'subscribed').length} active
+                    subscribers ({newsletter.length} total leads)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.btnPrimary}`}
+                  onClick={handleExportNewsletterCsv}
+                  disabled={newsletter.length === 0}
+                >
+                  <Download size={15} />
+                  <span>Export CSV ({newsletter.length})</span>
+                </button>
+              </div>
+              {newsletter.length === 0 ? (
+                <div className={styles.emptyState}>
+                  No newsletter subscribers recorded yet.
+                </div>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Email</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th>Subscribed</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {newsletter.map((sub) => (
+                        <tr key={sub.id}>
+                          <td style={{ fontWeight: 600 }}>{sub.email}</td>
+                          <td>
+                            <span className={`${styles.badge} ${styles.badgeNeutral}`}>
+                              {sub.source}
+                            </span>
+                          </td>
+                          <td>
+                            <select
+                              className={styles.select}
+                              value={sub.status}
+                              onChange={(e) =>
+                                void handleNewsletterStatusChange(
+                                  sub.id,
+                                  e.target.value as NewsletterSubscriberStatus
+                                )
+                              }
+                              aria-label={`Status for ${sub.email}`}
+                            >
+                              {NEWSLETTER_STATUSES.map((s) => (
+                                <option key={s} value={s}>
+                                  {s}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>{formatDate(sub.createdAt)}</td>
                         </tr>
                       ))}
                     </tbody>

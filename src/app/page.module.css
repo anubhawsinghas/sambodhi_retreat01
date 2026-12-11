@@ -356,6 +356,18 @@
   gap: clamp(1.25rem, 2.8vw, 2.25rem);
 }
 
+.destCardLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 14px;
+}
+
+.destCardLink:focus-visible {
+  outline: 2px solid var(--color-accent, #a98a4a);
+  outline-offset: 4px;
+}
+
 .destCard {
   position: relative;
   aspect-ratio: 4 / 4.5;
@@ -364,8 +376,10 @@
   border: 1px solid rgba(207, 211, 189, 0.22);
   background-color: #102016;
   box-shadow: 0 24px 52px -24px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
 }
 
+.destCardLink:hover .coverImage,
 .destCard:hover .coverImage {
   transform: scale(1.045);
 }
@@ -508,6 +522,8 @@
     border-color 0.28s var(--ease-editorial, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
+.destCardLink:hover .destExploreLink,
+.destCard:hover .destExploreLink,
 .destExploreLink:hover {
   background-color: var(--color-surface, #faf9f5);
   border-color: var(--color-surface, #faf9f5);

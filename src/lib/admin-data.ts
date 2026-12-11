@@ -15,6 +15,7 @@ import {
 import type {
   AdminBookingRecord,
   AdminEnquiryRecord,
+  AdminNewsletterRecord,
   BookingStorageMode,
   CloudflareDbInfo,
 } from '@/lib/booking-types';
@@ -24,6 +25,7 @@ import {
 } from '@/lib/cloudflare-bookings';
 import { getCloudflareDbInfo } from '@/lib/cloudflare-db';
 import { listEnquiriesFromCloudflare } from '@/lib/cloudflare-enquiries';
+import { listNewsletterSubscribersFromCloudflare } from '@/lib/cloudflare-newsletter';
 import { SITE_URL, WHATSAPP_NUMBER } from '@/lib/constants';
 import type { Property, VerificationStatus } from '@/types/content';
 
@@ -59,6 +61,7 @@ export interface AdminDashboardData {
   legalRoutes: typeof BRAND.legalRoutes;
   initialBookings: AdminBookingRecord[];
   initialEnquiries: AdminEnquiryRecord[];
+  initialNewsletter: AdminNewsletterRecord[];
   initialUsers: PublicAdminUser[];
   bookingsError: string | null;
   dbInfo: CloudflareDbInfo;
@@ -180,18 +183,25 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
   let initialBookings: AdminBookingRecord[] = [];
   let bookingsError: string | null = null;
 
-  const [bookingsResult, dbInfo, cmsResult, initialUsers, initialEnquiries] =
-    await Promise.all([
-      listBookingsFromCloudflare({ limit: 100 }).catch((err) => {
-        bookingsError =
-          err instanceof Error ? err.message : 'Unable to load bookings from storage.';
-        return { mode: storageMode, bookings: [] as AdminBookingRecord[] };
-      }),
-      getCloudflareDbInfo(),
-      loadCmsOverrides(),
-      listPublicAdminUsers(),
-      listEnquiriesFromCloudflare(100),
-    ]);
+  const [
+    bookingsResult,
+    dbInfo,
+    cmsResult,
+    initialUsers,
+    initialEnquiries,
+    initialNewsletter,
+  ] = await Promise.all([
+    listBookingsFromCloudflare({ limit: 100 }).catch((err) => {
+      bookingsError =
+        err instanceof Error ? err.message : 'Unable to load bookings from storage.';
+      return { mode: storageMode, bookings: [] as AdminBookingRecord[] };
+    }),
+    getCloudflareDbInfo(),
+    loadCmsOverrides(),
+    listPublicAdminUsers(),
+    listEnquiriesFromCloudflare(100),
+    listNewsletterSubscribersFromCloudflare(200),
+  ]);
   initialBookings = bookingsResult.bookings;
   const { properties, menuItems, blogPosts, socialLinks } =
     applyOverridesToContent(cmsResult.state);
@@ -224,6 +234,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     legalRoutes: BRAND.legalRoutes,
     initialBookings,
     initialEnquiries,
+    initialNewsletter,
     initialUsers,
     bookingsError,
     dbInfo,
