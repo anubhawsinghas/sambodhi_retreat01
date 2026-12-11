@@ -59,13 +59,16 @@ export function AdminLoginForm({
             width={44}
             height={44}
             className={styles.brandLogo}
-            style={{ background: 'var(--color-primary)' }}
+            style={{ background: '#145235', borderColor: '#dde3de' }}
           />
           <div>
-            <h1 className={styles.pageTitle} style={{ fontSize: '1.5rem' }}>
-              Admin Sign In
+            <div className={styles.brandSub} style={{ marginTop: 0, marginBottom: '0.15rem' }}>
+              Admin Portal
+            </div>
+            <h1 className={styles.pageTitle} style={{ fontSize: '1.45rem' }}>
+              Sign In
             </h1>
-            <p className={styles.pageSubtitle}>
+            <p className={styles.pageSubtitle} style={{ marginTop: '0.15rem', fontSize: '0.82rem' }}>
               Sambodhi Retreat · Bodhgaya &amp; Dhanbad
             </p>
           </div>
@@ -127,11 +130,11 @@ export function AdminLoginForm({
           <button
             type="submit"
             className={`${styles.btn} ${styles.btnPrimary}`}
-            style={{ justifyContent: 'center', padding: '0.7rem 1rem' }}
+            style={{ justifyContent: 'center', padding: '0.72rem 1rem' }}
             disabled={isSubmitting}
           >
             <Lock size={15} />
-            <span>{isSubmitting ? 'Signing In…' : 'Sign In to Admin Panel'}</span>
+            <span>{isSubmitting ? 'Signing In…' : 'Sign In to Admin Portal'}</span>
           </button>
         </form>
 
@@ -142,7 +145,7 @@ export function AdminLoginForm({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.35rem',
-              color: 'var(--color-primary)',
+              color: '#145235',
               textDecoration: 'none',
               fontWeight: 600,
             }}

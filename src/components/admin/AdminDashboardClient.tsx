@@ -10,6 +10,7 @@ import {
   Bell,
   BookOpen,
   CalendarCheck,
+  Cookie,
   Database,
   Download,
   ExternalLink,
@@ -24,6 +25,7 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  Save,
   Search,
   Settings,
   Sparkles,
@@ -35,7 +37,11 @@ import {
 import type { LiveMenuItem } from '@/data/dining/live-menu';
 import type { AdminDashboardData } from '@/lib/admin-data';
 import type { AdminRole, PublicAdminUser } from '@/lib/admin-users';
-import type { BlogPostIndexItem, SocialLinksMap } from '@/lib/cms-overrides';
+import type {
+  BlogPostIndexItem,
+  CookieConfig,
+  SocialLinksMap,
+} from '@/lib/cms-overrides';
 import {
   BOOKING_STATUSES,
   ENQUIRY_STATUSES,
@@ -236,9 +242,7 @@ export function AdminDashboardClient({
   adminRole?: AdminRole;
 }) {
   const router = useRouter();
-  const [previewRole, setPreviewRole] = useState<AdminRole>(adminRole);
-  const effectiveRole: AdminRole =
-    adminRole === 'super_admin' ? previewRole : adminRole;
+  const effectiveRole: AdminRole = adminRole;
   const roleProfile = ROLE_PROFILES[effectiveRole];
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
@@ -258,6 +262,8 @@ export function AdminDashboardClient({
   const [menuItems, setMenuItems] = useState<LiveMenuItem[]>(data.menuItems);
   const [blogPosts, setBlogPosts] = useState<BlogPostIndexItem[]>(data.blogPosts);
   const [socialLinks, setSocialLinks] = useState<SocialLinksMap>(data.socialLinks);
+  const [cookieConfig, setCookieConfig] = useState<CookieConfig>(data.cookieConfig);
+  const [isSavingCookieConfig, setIsSavingCookieConfig] = useState(false);
   const [contentModal, setContentModal] = useState<ContentModalState>(null);
   const [isSavingContent, setIsSavingContent] = useState(false);
   const [cmsNotice, setCmsNotice] = useState<string | null>(null);
@@ -696,6 +702,49 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleSaveCookieConfig = async () => {
+    setIsSavingCookieConfig(true);
+    setBookingsError(null);
+    try {
+      const res = await fetch('/api/admin/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_cookie_config',
+          data: {
+            bannerEnabled: cookieConfig.bannerEnabled,
+            bannerTitle: cookieConfig.bannerTitle,
+            bannerMessage: cookieConfig.bannerMessage,
+            cookieMaxAgeDays: Number(cookieConfig.cookieMaxAgeDays) || 180,
+            defaultAnalytics: cookieConfig.defaultAnalytics,
+            defaultPersonalization: cookieConfig.defaultPersonalization,
+            collectDeviceInfo: cookieConfig.collectDeviceInfo,
+            privacyPolicyUrl: cookieConfig.privacyPolicyUrl,
+          },
+        }),
+      });
+      const payload = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        cookieConfig?: CookieConfig;
+      };
+      if (!res.ok || !payload.ok) {
+        setBookingsError(payload.error || 'Unable to save cookie configuration.');
+        return;
+      }
+      if (payload.cookieConfig) {
+        setCookieConfig(payload.cookieConfig);
+      }
+      setCmsNotice(
+        `Cookie configuration updated (v${payload.cookieConfig?.version ?? cookieConfig.version + 1}). Main site cookies and device telemetry will sync automatically.`
+      );
+    } catch {
+      setBookingsError('Network error while saving cookie configuration.');
+    } finally {
+      setIsSavingCookieConfig(false);
+    }
+  };
+
   const handleStatusChange = async (id: string, nextStatus: BookingStatus) => {
     setUpdatingBookingId(id);
     setBookingsError(null);
@@ -916,7 +965,7 @@ export function AdminDashboardClient({
               {!sidebarCollapsed ? (
                 <div>
                   <div className={styles.brandTitle}>Sambodhi Retreat</div>
-                  <div className={styles.brandSub}>Admin Console</div>
+                  <div className={styles.brandSub}>Admin Portal</div>
                 </div>
               ) : null}
             </div>
@@ -954,22 +1003,27 @@ export function AdminDashboardClient({
         </div>
 
         <div className={styles.sidebarFooter}>
-          <Link
-            href="/"
-            className={styles.sidebarLink}
-            title={sidebarCollapsed ? 'Public Website' : undefined}
+          <div className={styles.sidebarUserInfo}>
+            <span className={styles.sidebarAvatar}>
+              {adminUsername.slice(0, 2).toUpperCase()}
+            </span>
+            {!sidebarCollapsed ? (
+              <div style={{ minWidth: 0 }}>
+                <div className={styles.sidebarUserName}>{adminUsername}</div>
+                <div className={styles.sidebarUserRole}>{roleProfile.label}</div>
+              </div>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className={styles.sidebarLogoutBtn}
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            title="Sign Out"
+            aria-label="Sign Out"
           >
-            {!sidebarCollapsed ? <span>Public Website</span> : null}
-            <ExternalLink size={14} />
-          </Link>
-          <Link
-            href="/book"
-            className={styles.sidebarLink}
-            title={sidebarCollapsed ? 'Booking Flow' : undefined}
-          >
-            {!sidebarCollapsed ? <span>Booking Flow</span> : null}
-            <ExternalLink size={14} />
-          </Link>
+            <LogOut size={15} />
+          </button>
         </div>
       </aside>
 
@@ -997,6 +1051,15 @@ export function AdminDashboardClient({
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
+            <div className={styles.topbarTitleGroup}>
+              <h1 className={styles.topbarTitle}>{TAB_META[activeTab].title}</h1>
+              <div className={styles.topbarBreadcrumb}>
+                Sambodhi Retreat / {TAB_META[activeTab].title}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.topbarActions}>
             <div className={styles.searchShell}>
               <Search size={15} />
               <input
@@ -1012,9 +1075,6 @@ export function AdminDashboardClient({
                 }}
               />
             </div>
-          </div>
-
-          <div className={styles.topbarActions}>
             <span
               className={`${styles.badge} ${
                 storageBadge.tone === 'success'
@@ -1106,68 +1166,43 @@ export function AdminDashboardClient({
             >
               <RefreshCw size={16} />
             </button>
-            {adminRole === 'super_admin' ? (
-              <select
-                className={styles.select}
-                value={previewRole}
-                onChange={(e) => setPreviewRole(e.target.value as AdminRole)}
-                aria-label="Preview user role panel"
-                style={{ padding: '0.38rem 0.7rem', fontSize: '0.78rem' }}
-              >
-                <option value="super_admin">View: Super Admin</option>
-                <option value="manager">View: Operations Manager</option>
-                <option value="front_desk">View: Front Desk</option>
-                <option value="editor">View: Content Editor</option>
-              </select>
-            ) : null}
-            <div className={styles.userPill}>
-              <span className={styles.adminAvatar}>
-                {adminUsername.slice(0, 2).toUpperCase()}
-              </span>
-              <div style={{ lineHeight: 1.15 }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0e1e16' }}>
-                  {adminUsername}
-                </div>
-                <div style={{ fontSize: '0.68rem', color: '#6b7a72' }}>
-                  {roleProfile.label}
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              className={styles.btn}
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-            >
-              <LogOut size={15} />
-              <span>{isLoggingOut ? 'Signing Out…' : 'Sign Out'}</span>
-            </button>
+            <Link href="/" className={styles.viewSiteBtn}>
+              <span>View Public Site</span>
+              <ExternalLink size={14} />
+            </Link>
           </div>
         </header>
 
         <main className={styles.content}>
           <div className={styles.heroHeader}>
             <div>
-              <div className={styles.sectionEyebrow}>
-                {roleProfile.workspaceTitle} / {TAB_META[activeTab].title}
-              </div>
-              <h1 className={styles.pageTitle}>
+              <h2 className={styles.pageTitle}>
                 {activeTab === 'overview'
                   ? `Welcome back, ${adminUsername}`
                   : TAB_META[activeTab].title}
-              </h1>
+              </h2>
               <p className={styles.pageSubtitle}>{TAB_META[activeTab].subtitle}</p>
             </div>
             <div className={styles.filterGroup}>
               {roleProfile.canManageBookings ? (
-                <button
-                  type="button"
-                  className={`${styles.btn} ${styles.btnPrimary}`}
-                  onClick={() => setActiveTab('bookings')}
-                >
-                  <Plus size={15} />
-                  <span>Manage Bookings</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={`${styles.btn} ${styles.btnSky}`}
+                    onClick={handleExportCsv}
+                  >
+                    <Download size={15} />
+                    <span>Export Bookings (.csv)</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.btn} ${styles.btnPrimary}`}
+                    onClick={() => setActiveTab('bookings')}
+                  >
+                    <CalendarCheck size={15} />
+                    <span>Manage All Bookings</span>
+                  </button>
+                </>
               ) : (
                 <button
                   type="button"
@@ -1178,10 +1213,6 @@ export function AdminDashboardClient({
                   <span>Editorial Studio</span>
                 </button>
               )}
-              <Link href="/" className={styles.btn}>
-                <span>View Public Site</span>
-                <ExternalLink size={14} />
-              </Link>
             </div>
           </div>
           {storageMode === 'unconfigured' ? (
@@ -1558,7 +1589,7 @@ export function AdminDashboardClient({
                         className={styles.btn}
                         onClick={() => setContentModal({ type: 'property', property: p })}
                       >
-                        <Pencil size={13} />
+                        <Pencil size={16} />
                         <span style={{ textTransform: 'capitalize' }}>Edit {p.slug}</span>
                       </button>
                     ))}
@@ -1598,22 +1629,25 @@ export function AdminDashboardClient({
           (effectiveRole === 'super_admin' || effectiveRole === 'manager') ? (
             <>
               <section className={styles.kpiGrid} aria-label="Key metrics">
-                <div className={`${styles.kpiCard} ${styles.kpiCardFeatured}`}>
+                <div className={styles.kpiCard}>
                   <div className={styles.kpiHeader}>
                     <span>Total Bookings</span>
                     <button
                       type="button"
-                      className={styles.kpiArrowBtn}
+                      className={`${styles.kpiIconChip} ${styles.kpiIconSky}`}
                       onClick={() => setActiveTab('bookings')}
                       aria-label="View bookings"
+                      style={{ border: 'none', cursor: 'pointer' }}
                     >
-                      <ArrowUpRight size={15} />
+                      <CalendarCheck size={17} />
                     </button>
                   </div>
                   <div className={styles.kpiValue}>{bookingStats.total}</div>
                   <div className={styles.kpiMeta}>
-                    <span className={styles.kpiPill}>{bookingStats.pending} pending</span>
-                    <span>{bookingStats.confirmed} active stays</span>
+                    <span>
+                      <strong style={{ color: '#145235' }}>{bookingStats.pending} pending</strong> ·{' '}
+                      {bookingStats.confirmed} active stays
+                    </span>
                   </div>
                 </div>
 
@@ -1622,17 +1656,20 @@ export function AdminDashboardClient({
                     <span>Estates &amp; Rooms</span>
                     <button
                       type="button"
-                      className={styles.kpiArrowBtn}
+                      className={`${styles.kpiIconChip} ${styles.kpiIconGreen}`}
                       onClick={() => setActiveTab('properties')}
                       aria-label="View properties and rooms"
+                      style={{ border: 'none', cursor: 'pointer' }}
                     >
-                      <ArrowUpRight size={15} />
+                      <BedDouble size={17} />
                     </button>
                   </div>
                   <div className={styles.kpiValue}>{allRooms.length}</div>
                   <div className={styles.kpiMeta}>
-                    <span className={styles.kpiPill}>{properties.length} estates</span>
-                    <span>{allVenues.length} event venues</span>
+                    <span>
+                      <strong style={{ color: '#15803d' }}>{properties.length} estates</strong> ·{' '}
+                      {allVenues.length} event venues
+                    </span>
                   </div>
                 </div>
 
@@ -1641,21 +1678,24 @@ export function AdminDashboardClient({
                     <span>Cloudflare D1</span>
                     <button
                       type="button"
-                      className={styles.kpiArrowBtn}
+                      className={`${styles.kpiIconChip} ${styles.kpiIconPurple}`}
                       onClick={() => setActiveTab('database')}
                       aria-label="Inspect Cloudflare D1"
+                      style={{ border: 'none', cursor: 'pointer' }}
                     >
-                      <ArrowUpRight size={15} />
+                      <Database size={17} />
                     </button>
                   </div>
                   <div className={styles.kpiValue}>
                     {dbInfo.connected ? dbInfo.tables.length : 0}
                   </div>
                   <div className={styles.kpiMeta}>
-                    <span className={styles.kpiPill}>
-                      {dbInfo.connected ? 'Live' : 'Offline'}
+                    <span>
+                      <strong style={{ color: '#145235' }}>
+                        {dbInfo.connected ? 'Live' : 'Offline'}
+                      </strong>{' '}
+                      · {dbInfo.consentEventsCount} consent logs
                     </span>
-                    <span>{dbInfo.consentEventsCount} consent logs</span>
                   </div>
                 </div>
 
@@ -1664,22 +1704,189 @@ export function AdminDashboardClient({
                     <span>Menu &amp; Journal</span>
                     <button
                       type="button"
-                      className={styles.kpiArrowBtn}
+                      className={`${styles.kpiIconChip} ${styles.kpiIconAmber}`}
                       onClick={() => setActiveTab('dining')}
                       aria-label="View dining menu"
+                      style={{ border: 'none', cursor: 'pointer' }}
                     >
-                      <ArrowUpRight size={15} />
+                      <UtensilsCrossed size={17} />
                     </button>
                   </div>
                   <div className={styles.kpiValue}>{menuItems.length}</div>
                   <div className={styles.kpiMeta}>
-                    <span className={styles.kpiPill}>{blogPosts.length} posts</span>
-                    <span>Editable catalog</span>
+                    <span>
+                      <strong style={{ color: '#b45309' }}>{blogPosts.length} posts</strong> ·
+                      Editable catalog
+                    </span>
                   </div>
                 </div>
               </section>
 
               <section className={styles.analyticsGrid}>
+                <div className={styles.card}>
+                  <div className={styles.cardHeader}>
+                    <div>
+                      <h2 className={styles.cardTitle}>Recent Bookings</h2>
+                      <p className={styles.cardDesc}>
+                        Latest reservation &amp; venue requests across Bodhgaya &amp; Dhanbad
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.btn}
+                      onClick={() => setActiveTab('bookings')}
+                    >
+                      View All ({bookings.length}) →
+                    </button>
+                  </div>
+
+                  {bookings.length === 0 ? (
+                    <div className={styles.emptyState}>
+                      No bookings recorded yet in the connected storage.
+                    </div>
+                  ) : (
+                    <div className={styles.tableWrap}>
+                      <table className={styles.table}>
+                        <thead>
+                          <tr>
+                            <th>Reference</th>
+                            <th>Guest</th>
+                            <th>Property</th>
+                            <th>Selection</th>
+                            <th>Dates</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bookings.slice(0, 6).map((b) => (
+                            <tr
+                              key={b.id}
+                              onClick={() => setSelectedBooking(b)}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <td className={styles.mono}>{b.referenceCode}</td>
+                              <td>
+                                <div style={{ fontWeight: 600 }}>{b.guestName}</div>
+                                <div className={styles.cardDesc}>{b.guestPhone}</div>
+                              </td>
+                              <td style={{ textTransform: 'capitalize' }}>{b.property}</td>
+                              <td>{b.selectedName}</td>
+                              <td>
+                                {formatDate(b.checkIn)} → {formatDate(b.checkOut)}
+                              </td>
+                              <td>
+                                <span
+                                  className={`${styles.badge} ${getBookingStatusClass(
+                                    b.status
+                                  )}`}
+                                >
+                                  {b.status.replace('_', ' ')}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                <div className={styles.card}>
+                  <div className={styles.cardHeader}>
+                    <div>
+                      <h2 className={styles.cardTitle}>Estate &amp; Consent Pulse</h2>
+                      <p className={styles.cardDesc}>Demand distribution &amp; quick actions</p>
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const bgCount =
+                      bookings.filter((b) => b.property === 'bodhgaya').length +
+                      enquiries.filter((e) => e.property === 'bodhgaya').length;
+                    const dhCount =
+                      bookings.filter((b) => b.property === 'dhanbad').length +
+                      enquiries.filter((e) => e.property === 'dhanbad').length;
+                    const totalDemand = Math.max(1, bgCount + dhCount);
+                    const totalConsents = Math.max(1, dbInfo.consentSummary.total);
+                    const acceptPct = Math.round(
+                      (dbInfo.consentSummary.acceptAll / totalConsents) * 100
+                    );
+                    return (
+                      <div className={styles.trafficMiniList}>
+                        {[
+                          {
+                            label: 'Bodhgaya Estate',
+                            count: bgCount,
+                            pct: Math.round((bgCount / totalDemand) * 100),
+                          },
+                          {
+                            label: 'Dhanbad Estate',
+                            count: dhCount,
+                            pct: Math.round((dhCount / totalDemand) * 100),
+                          },
+                          {
+                            label: 'Analytics Consents',
+                            count: dbInfo.consentSummary.acceptAll,
+                            pct: acceptPct,
+                          },
+                        ].map((row) => (
+                          <div key={row.label}>
+                            <div className={styles.trafficMiniHead}>
+                              <span>{row.label}</span>
+                              <span>
+                                {row.count} ({row.pct}%)
+                              </span>
+                            </div>
+                            <div className={styles.trafficMiniTrack}>
+                              <div
+                                className={styles.trafficMiniFill}
+                                style={{ width: `${row.pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  <div className={styles.quickActionList}>
+                    <button
+                      type="button"
+                      className={styles.quickActionBtn}
+                      onClick={handleExportCsv}
+                    >
+                      <Download size={15} />
+                      <span>Export Bookings (.csv)</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.quickActionBtn}
+                      onClick={() => setActiveTab('database')}
+                    >
+                      <Database size={15} />
+                      <span>Inspect Cloudflare D1 ({dbInfo.consentSummary.total} consents)</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.quickActionBtn}
+                      onClick={() => setActiveTab('properties')}
+                    >
+                      <BedDouble size={15} />
+                      <span>Manage Properties &amp; Rooms</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.quickActionBtn}
+                      onClick={() => setActiveTab('dining')}
+                    >
+                      <UtensilsCrossed size={15} />
+                      <span>Update Dining &amp; Live Menu</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section className={styles.twoCol}>
                 <div className={styles.card}>
                   <div className={styles.cardHeader}>
                     <div>
@@ -1917,48 +2124,6 @@ export function AdminDashboardClient({
                     );
                   })()}
                 </div>
-
-                <div className={styles.card}>
-                  <div className={styles.cardHeader}>
-                    <div>
-                      <h2 className={styles.cardTitle}>D1 &amp; Consent</h2>
-                      <p className={styles.cardDesc}>Optimization &amp; cookie signals</p>
-                    </div>
-                    <button
-                      type="button"
-                      className={styles.btn}
-                      onClick={() => setActiveTab('database')}
-                    >
-                      Inspect
-                    </button>
-                  </div>
-                  <div className={styles.detailList}>
-                    <div className={styles.detailItem}>
-                      <div className={styles.detailLabel}>D1 Status</div>
-                      <div className={styles.detailValue}>
-                        {dbInfo.connected ? 'Connected' : 'Offline'}
-                      </div>
-                    </div>
-                    <div className={styles.detailItem}>
-                      <div className={styles.detailLabel}>Consents</div>
-                      <div className={styles.detailValue}>
-                        {dbInfo.consentSummary.total}
-                      </div>
-                    </div>
-                    <div className={styles.detailItem}>
-                      <div className={styles.detailLabel}>Accept All</div>
-                      <div className={styles.detailValue}>
-                        {dbInfo.consentSummary.acceptAll}
-                      </div>
-                    </div>
-                    <div className={styles.detailItem}>
-                      <div className={styles.detailLabel}>Essential</div>
-                      <div className={styles.detailValue}>
-                        {dbInfo.consentSummary.essentialOnly}
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </section>
 
               <section className={styles.twoCol}>
@@ -2022,74 +2187,6 @@ export function AdminDashboardClient({
               <section className={styles.card}>
                 <div className={styles.cardHeader}>
                   <div>
-                    <h2 className={styles.cardTitle}>Recent Bookings</h2>
-                    <p className={styles.cardDesc}>
-                      Latest 6 reservation & venue requests
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className={styles.btn}
-                    onClick={() => setActiveTab('bookings')}
-                  >
-                    Manage All Bookings
-                  </button>
-                </div>
-
-                {bookings.length === 0 ? (
-                  <div className={styles.emptyState}>
-                    No bookings recorded yet in the connected storage.
-                  </div>
-                ) : (
-                  <div className={styles.tableWrap}>
-                    <table className={styles.table}>
-                      <thead>
-                        <tr>
-                          <th>Reference</th>
-                          <th>Guest</th>
-                          <th>Property</th>
-                          <th>Selection</th>
-                          <th>Dates</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {bookings.slice(0, 6).map((b) => (
-                          <tr
-                            key={b.id}
-                            onClick={() => setSelectedBooking(b)}
-                            style={{ cursor: 'pointer' }}
-                          >
-                            <td className={styles.mono}>{b.referenceCode}</td>
-                            <td>
-                              <div>{b.guestName}</div>
-                              <div className={styles.cardDesc}>{b.guestPhone}</div>
-                            </td>
-                            <td style={{ textTransform: 'capitalize' }}>{b.property}</td>
-                            <td>{b.selectedName}</td>
-                            <td>
-                              {formatDate(b.checkIn)} → {formatDate(b.checkOut)}
-                            </td>
-                            <td>
-                              <span
-                                className={`${styles.badge} ${getBookingStatusClass(
-                                  b.status
-                                )}`}
-                              >
-                                {b.status.replace('_', ' ')}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
-
-              <section className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <div>
                     <h2 className={styles.cardTitle}>Content & Verification Audit</h2>
                     <p className={styles.cardDesc}>
                       {data.verificationSummary.verified} verified ·{' '}
@@ -2145,6 +2242,243 @@ export function AdminDashboardClient({
 
           {activeTab === 'database' ? (
             <>
+              <section className={styles.card}>
+                <div className={styles.cardHeader}>
+                  <div>
+                    <h2 className={styles.cardTitle}>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                        }}
+                      >
+                        <Cookie size={18} />
+                        <span>Dynamic Cookie &amp; Device Telemetry Configuration</span>
+                      </span>
+                    </h2>
+                    <p className={styles.cardDesc}>
+                      Configure consent banner behavior, cookie expiry, and device telemetry
+                      collection. Saving bumps the config version so main-site cookies update
+                      dynamically.
+                    </p>
+                  </div>
+                  <div className={styles.filterGroup}>
+                    <span
+                      className={`${styles.badge} ${
+                        cookieConfig.bannerEnabled
+                          ? styles.badgeSuccess
+                          : styles.badgeNeutral
+                      }`}
+                    >
+                      v{cookieConfig.version} ·{' '}
+                      {cookieConfig.bannerEnabled ? 'Banner Active' : 'Banner Hidden'}
+                    </span>
+                    <button
+                      type="button"
+                      className={`${styles.btn} ${styles.btnPrimary}`}
+                      onClick={() => void handleSaveCookieConfig()}
+                      disabled={isSavingCookieConfig}
+                    >
+                      <Save size={15} />
+                      <span>
+                        {isSavingCookieConfig ? 'Saving…' : 'Save Cookie Config'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.twoCol}>
+                  <div className={styles.fieldGroup}>
+                    <label htmlFor="cookie-banner-title" className={styles.fieldLabel}>
+                      Banner Title
+                    </label>
+                    <input
+                      id="cookie-banner-title"
+                      type="text"
+                      className={styles.input}
+                      value={cookieConfig.bannerTitle}
+                      onChange={(e) =>
+                        setCookieConfig((prev) => ({
+                          ...prev,
+                          bannerTitle: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className={styles.twoCol} style={{ gap: '0.85rem' }}>
+                    <div className={styles.fieldGroup}>
+                      <label htmlFor="cookie-max-age" className={styles.fieldLabel}>
+                        Cookie Expiry (Days)
+                      </label>
+                      <input
+                        id="cookie-max-age"
+                        type="number"
+                        min={1}
+                        max={365}
+                        className={styles.input}
+                        value={cookieConfig.cookieMaxAgeDays}
+                        onChange={(e) =>
+                          setCookieConfig((prev) => ({
+                            ...prev,
+                            cookieMaxAgeDays: Math.max(
+                              1,
+                              Math.min(365, Number(e.target.value) || 1)
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label htmlFor="cookie-privacy-url" className={styles.fieldLabel}>
+                        Privacy Policy Route
+                      </label>
+                      <input
+                        id="cookie-privacy-url"
+                        type="text"
+                        className={styles.input}
+                        value={cookieConfig.privacyPolicyUrl}
+                        onChange={(e) =>
+                          setCookieConfig((prev) => ({
+                            ...prev,
+                            privacyPolicyUrl: e.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="cookie-banner-message" className={styles.fieldLabel}>
+                    Banner Message
+                  </label>
+                  <textarea
+                    id="cookie-banner-message"
+                    rows={2}
+                    className={styles.input}
+                    style={{ resize: 'vertical' }}
+                    value={cookieConfig.bannerMessage}
+                    onChange={(e) =>
+                      setCookieConfig((prev) => ({
+                        ...prev,
+                        bannerMessage: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className={styles.detailList}>
+                  <label
+                    className={styles.detailItem}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div>
+                      <div className={styles.detailLabel}>Banner Visibility</div>
+                      <div className={styles.detailValue}>
+                        Show consent prompt on main site
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={cookieConfig.bannerEnabled}
+                      onChange={(e) =>
+                        setCookieConfig((prev) => ({
+                          ...prev,
+                          bannerEnabled: e.target.checked,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <label
+                    className={styles.detailItem}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div>
+                      <div className={styles.detailLabel}>Device Data Collection</div>
+                      <div className={styles.detailValue}>
+                        Fetch device, viewport, network &amp; timezone
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={cookieConfig.collectDeviceInfo}
+                      onChange={(e) =>
+                        setCookieConfig((prev) => ({
+                          ...prev,
+                          collectDeviceInfo: e.target.checked,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <label
+                    className={styles.detailItem}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div>
+                      <div className={styles.detailLabel}>Default Analytics</div>
+                      <div className={styles.detailValue}>
+                        Pre-select performance telemetry toggle
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={cookieConfig.defaultAnalytics}
+                      onChange={(e) =>
+                        setCookieConfig((prev) => ({
+                          ...prev,
+                          defaultAnalytics: e.target.checked,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <label
+                    className={styles.detailItem}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div>
+                      <div className={styles.detailLabel}>Default Personalization</div>
+                      <div className={styles.detailValue}>
+                        Pre-select estate &amp; bandwidth optimization
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={cookieConfig.defaultPersonalization}
+                      onChange={(e) =>
+                        setCookieConfig((prev) => ({
+                          ...prev,
+                          defaultPersonalization: e.target.checked,
+                        }))
+                      }
+                    />
+                  </label>
+                </div>
+              </section>
+
               <section className={styles.kpiGrid}>
                 <div className={`${styles.kpiCard} ${styles.kpiCardAccent}`}>
                   <div className={styles.kpiHeader}>
@@ -2389,6 +2723,24 @@ export function AdminDashboardClient({
             <section className={styles.card}>
               <div className={styles.toolbar}>
                 <div className={styles.filterGroup}>
+                  {(
+                    [
+                      { id: 'all', label: 'All Properties' },
+                      { id: 'bodhgaya', label: 'Bodhgaya' },
+                      { id: 'dhanbad', label: 'Dhanbad' },
+                    ] as const
+                  ).map((prop) => (
+                    <button
+                      key={prop.id}
+                      type="button"
+                      className={`${styles.filterPill} ${
+                        bookingPropertyFilter === prop.id ? styles.filterPillActive : ''
+                      }`}
+                      onClick={() => setBookingPropertyFilter(prop.id)}
+                    >
+                      {prop.label}
+                    </button>
+                  ))}
                   <input
                     type="search"
                     className={styles.input}
@@ -2398,27 +2750,13 @@ export function AdminDashboardClient({
                   />
                   <select
                     className={styles.select}
-                    value={bookingPropertyFilter}
-                    onChange={(e) =>
-                      setBookingPropertyFilter(
-                        e.target.value as 'all' | 'bodhgaya' | 'dhanbad'
-                      )
-                    }
-                    aria-label="Filter by property"
-                  >
-                    <option value="all">All Properties</option>
-                    <option value="bodhgaya">Bodhgaya</option>
-                    <option value="dhanbad">Dhanbad</option>
-                  </select>
-                  <select
-                    className={styles.select}
                     value={bookingTypeFilter}
                     onChange={(e) =>
                       setBookingTypeFilter(e.target.value as 'all' | 'rooms' | 'venues')
                     }
                     aria-label="Filter by stay type"
                   >
-                    <option value="all">Rooms & Venues</option>
+                    <option value="all">Rooms &amp; Venues</option>
                     <option value="rooms">Rooms Only</option>
                     <option value="venues">Venues Only</option>
                   </select>
@@ -2441,7 +2779,7 @@ export function AdminDashboardClient({
 
                 <button
                   type="button"
-                  className={`${styles.btn} ${styles.btnPrimary}`}
+                  className={`${styles.btn} ${styles.btnSky}`}
                   onClick={handleExportCsv}
                   disabled={filteredBookings.length === 0}
                 >
@@ -2740,7 +3078,7 @@ export function AdminDashboardClient({
                             setContentModal({ type: 'property', property: prop })
                           }
                         >
-                          <Pencil size={14} />
+                          <Pencil size={16} />
                           <span>Edit Property</span>
                         </button>
                         <Link href={`/${prop.slug}`} className={styles.btn}>
@@ -2780,11 +3118,11 @@ export function AdminDashboardClient({
                       </div>
                     </div>
 
-                    <div className={styles.tableWrap}>
-                      <table className={styles.table}>
+                    <div className={`${styles.tableWrap} ${styles.desktopOnlyTable}`}>
+                      <table className={styles.table} style={{ minWidth: '860px' }}>
                         <thead>
                           <tr>
-                            <th>Room / Cottage</th>
+                            <th style={{ minWidth: '260px' }}>Room / Cottage</th>
                             <th>Category</th>
                             <th>Capacity</th>
                             <th>Bed Type</th>
@@ -2807,24 +3145,30 @@ export function AdminDashboardClient({
                                       className={styles.thumbSm}
                                     />
                                   ) : null}
-                                  <div>
+                                  <div style={{ minWidth: 0 }}>
                                     <div style={{ fontWeight: 600 }}>{room.name}</div>
-                                    <div className={styles.cardDesc}>{room.summary}</div>
+                                    <div
+                                      className={`${styles.cardDesc} ${styles.roomSummaryClamp}`}
+                                    >
+                                      {room.summary}
+                                    </div>
                                   </div>
                                 </div>
                               </td>
-                              <td style={{ textTransform: 'capitalize' }}>
+                              <td style={{ textTransform: 'capitalize', whiteSpace: 'nowrap' }}>
                                 {room.category}
                               </td>
-                              <td>{room.capacityLabel}</td>
-                              <td>{room.bedType || '—'}</td>
-                              <td>
+                              <td style={{ whiteSpace: 'nowrap' }}>{room.capacityLabel}</td>
+                              <td style={{ whiteSpace: 'nowrap' }}>{room.bedType || '—'}</td>
+                              <td style={{ whiteSpace: 'nowrap' }}>
                                 <div style={{ fontWeight: 600 }}>
                                   {room.price.displayText}
                                 </div>
                                 <div className={styles.cardDesc}>{room.price.status}</div>
                               </td>
-                              <td>{room.amenities.length} included</td>
+                              <td style={{ whiteSpace: 'nowrap' }}>
+                                {room.amenities.length} included
+                              </td>
                               <td>
                                 <span
                                   className={`${styles.badge} ${getVerificationClass(
@@ -2837,7 +3181,7 @@ export function AdminDashboardClient({
                               <td>
                                 <button
                                   type="button"
-                                  className={styles.btn}
+                                  className={`${styles.btn} ${styles.btnCompact}`}
                                   onClick={() =>
                                     setContentModal({
                                       type: 'room',
@@ -2846,7 +3190,7 @@ export function AdminDashboardClient({
                                     })
                                   }
                                 >
-                                  <Pencil size={13} />
+                                  <Pencil size={16} />
                                   <span>Edit</span>
                                 </button>
                               </td>
@@ -2854,6 +3198,84 @@ export function AdminDashboardClient({
                           ))}
                         </tbody>
                       </table>
+                    </div>
+
+                    <div className={styles.mobileCardList}>
+                      {prop.rooms.map((room) => (
+                        <div key={`mobile-${room.id}`} className={styles.mobileRoomCard}>
+                          <div className={styles.mobileRoomHead}>
+                            <div className={styles.thumbRow} style={{ minWidth: 0 }}>
+                              {room.images[0]?.src ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={room.images[0].src}
+                                  alt={room.name}
+                                  className={styles.thumbSm}
+                                />
+                              ) : null}
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                                  {room.name}
+                                </div>
+                                <div
+                                  className={styles.cardDesc}
+                                  style={{ textTransform: 'capitalize' }}
+                                >
+                                  {room.category} · {room.amenities.length} amenities
+                                </div>
+                              </div>
+                            </div>
+                            <span
+                              className={`${styles.badge} ${getVerificationClass(
+                                room.verificationStatus
+                              )}`}
+                            >
+                              {room.verificationStatus}
+                            </span>
+                          </div>
+
+                          <div className={styles.cardDesc} style={{ margin: 0, lineHeight: 1.45 }}>
+                            {room.summary}
+                          </div>
+
+                          <div className={styles.mobileRoomMeta}>
+                            <div className={styles.detailItem}>
+                              <div className={styles.detailLabel}>Capacity</div>
+                              <div className={styles.detailValue}>{room.capacityLabel}</div>
+                            </div>
+                            <div className={styles.detailItem}>
+                              <div className={styles.detailLabel}>Bed Type</div>
+                              <div className={styles.detailValue}>{room.bedType || '—'}</div>
+                            </div>
+                            <div className={styles.detailItem}>
+                              <div className={styles.detailLabel}>Tariff</div>
+                              <div className={styles.detailValue}>
+                                {room.price.displayText}
+                              </div>
+                            </div>
+                            <div className={styles.detailItem}>
+                              <div className={styles.detailLabel}>Pricing Status</div>
+                              <div className={styles.detailValue}>{room.price.status}</div>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            className={styles.btn}
+                            style={{ justifyContent: 'center', width: '100%' }}
+                            onClick={() =>
+                              setContentModal({
+                                type: 'room',
+                                propertySlug: prop.slug,
+                                room,
+                              })
+                            }
+                          >
+                            <Pencil size={16} />
+                            <span>Edit</span>
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </section>
                 ))}
@@ -2871,30 +3293,37 @@ export function AdminDashboardClient({
                     </p>
                   </div>
                 </div>
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
+                <div className={`${styles.tableWrap} ${styles.desktopOnlyTable}`}>
+                  <table className={styles.table} style={{ minWidth: '840px' }}>
                     <thead>
                       <tr>
-                        <th>Venue</th>
+                        <th style={{ minWidth: '200px' }}>Venue</th>
                         <th>Property</th>
                         <th>Category</th>
                         <th>Capacity</th>
-                        <th>Description</th>
+                        <th style={{ minWidth: '260px' }}>Description</th>
                         <th>Status</th>
+                        <th>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {allVenues.map((venue) => (
                         <tr key={`${venue.property}-${venue.id}`}>
                           <td style={{ fontWeight: 600 }}>{venue.title}</td>
-                          <td style={{ textTransform: 'capitalize' }}>
+                          <td style={{ textTransform: 'capitalize', whiteSpace: 'nowrap' }}>
                             {venue.property}
                           </td>
-                          <td style={{ textTransform: 'capitalize' }}>
+                          <td style={{ textTransform: 'capitalize', whiteSpace: 'nowrap' }}>
                             {venue.category}
                           </td>
-                          <td>{venue.capacityLabel || '—'}</td>
-                          <td>{venue.description}</td>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            {venue.capacityLabel || '—'}
+                          </td>
+                          <td>
+                            <div className={styles.roomSummaryClamp}>
+                              {venue.description}
+                            </div>
+                          </td>
                           <td>
                             <span
                               className={`${styles.badge} ${getVerificationClass(
@@ -2904,10 +3333,93 @@ export function AdminDashboardClient({
                               {venue.verificationStatus}
                             </span>
                           </td>
+                          <td>
+                            <button
+                              type="button"
+                              className={`${styles.btn} ${styles.btnCompact}`}
+                              onClick={() =>
+                                setContentModal({
+                                  type: 'event_venue',
+                                  propertySlug: venue.property,
+                                  venue,
+                                })
+                              }
+                            >
+                              <Pencil size={16} />
+                              <span>Edit</span>
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+
+                <div className={styles.mobileCardList}>
+                  {allVenues.map((venue) => (
+                    <div
+                      key={`mobile-${venue.property}-${venue.id}`}
+                      className={styles.mobileRoomCard}
+                    >
+                      <div className={styles.mobileRoomHead}>
+                        <div className={styles.thumbRow} style={{ minWidth: 0 }}>
+                          {venue.image?.src ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={venue.image.src}
+                              alt={venue.title}
+                              className={styles.thumbSm}
+                            />
+                          ) : null}
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                              {venue.title}
+                            </div>
+                            <div
+                              className={styles.cardDesc}
+                              style={{ textTransform: 'capitalize' }}
+                            >
+                              {venue.property} · {venue.category}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={`${styles.badge} ${getVerificationClass(
+                            venue.verificationStatus
+                          )}`}
+                        >
+                          {venue.verificationStatus}
+                        </span>
+                      </div>
+
+                      <div className={styles.cardDesc} style={{ margin: 0, lineHeight: 1.45 }}>
+                        {venue.description}
+                      </div>
+
+                      <div className={styles.detailItem}>
+                        <div className={styles.detailLabel}>Capacity</div>
+                        <div className={styles.detailValue}>
+                          {venue.capacityLabel || '—'}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={styles.btn}
+                        style={{ justifyContent: 'center', width: '100%' }}
+                        onClick={() =>
+                          setContentModal({
+                            type: 'event_venue',
+                            propertySlug: venue.property,
+                            venue,
+                          })
+                        }
+                      >
+                        <Pencil size={16} />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </section>
 
@@ -2920,22 +3432,27 @@ export function AdminDashboardClient({
                     </p>
                   </div>
                 </div>
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
+                <div className={`${styles.tableWrap} ${styles.desktopOnlyTable}`}>
+                  <table className={styles.table} style={{ minWidth: '760px' }}>
                     <thead>
                       <tr>
-                        <th>Experience</th>
+                        <th style={{ minWidth: '200px' }}>Experience</th>
                         <th>Property</th>
-                        <th>Description</th>
+                        <th style={{ minWidth: '300px' }}>Description</th>
                         <th>Status</th>
+                        <th>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {allExperiences.map((exp) => (
                         <tr key={`${exp.property}-${exp.id}`}>
                           <td style={{ fontWeight: 600 }}>{exp.title}</td>
-                          <td style={{ textTransform: 'capitalize' }}>{exp.property}</td>
-                          <td>{exp.description}</td>
+                          <td style={{ textTransform: 'capitalize', whiteSpace: 'nowrap' }}>
+                            {exp.property}
+                          </td>
+                          <td>
+                            <div className={styles.roomSummaryClamp}>{exp.description}</div>
+                          </td>
                           <td>
                             <span
                               className={`${styles.badge} ${getVerificationClass(
@@ -2945,10 +3462,86 @@ export function AdminDashboardClient({
                               {exp.verificationStatus}
                             </span>
                           </td>
+                          <td>
+                            <button
+                              type="button"
+                              className={`${styles.btn} ${styles.btnCompact}`}
+                              onClick={() =>
+                                setContentModal({
+                                  type: 'experience',
+                                  propertySlug: exp.property,
+                                  experience: exp,
+                                })
+                              }
+                            >
+                              <Pencil size={16} />
+                              <span>Edit</span>
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+
+                <div className={styles.mobileCardList}>
+                  {allExperiences.map((exp) => (
+                    <div
+                      key={`mobile-${exp.property}-${exp.id}`}
+                      className={styles.mobileRoomCard}
+                    >
+                      <div className={styles.mobileRoomHead}>
+                        <div className={styles.thumbRow} style={{ minWidth: 0 }}>
+                          {exp.image?.src ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={exp.image.src}
+                              alt={exp.title}
+                              className={styles.thumbSm}
+                            />
+                          ) : null}
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                              {exp.title}
+                            </div>
+                            <div
+                              className={styles.cardDesc}
+                              style={{ textTransform: 'capitalize' }}
+                            >
+                              {exp.property}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={`${styles.badge} ${getVerificationClass(
+                            exp.verificationStatus
+                          )}`}
+                        >
+                          {exp.verificationStatus}
+                        </span>
+                      </div>
+
+                      <div className={styles.cardDesc} style={{ margin: 0, lineHeight: 1.45 }}>
+                        {exp.description}
+                      </div>
+
+                      <button
+                        type="button"
+                        className={styles.btn}
+                        style={{ justifyContent: 'center', width: '100%' }}
+                        onClick={() =>
+                          setContentModal({
+                            type: 'experience',
+                            propertySlug: exp.property,
+                            experience: exp,
+                          })
+                        }
+                      >
+                        <Pencil size={16} />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </section>
             </>
@@ -2988,7 +3581,7 @@ export function AdminDashboardClient({
                                 })
                               }
                             >
-                              <Pencil size={12} />
+                              <Pencil size={16} />
                               <span>Edit</span>
                             </button>
                           </div>
@@ -3127,13 +3720,12 @@ export function AdminDashboardClient({
                               })
                             }
                           >
-                            <Pencil size={12} />
+                            <Pencil size={16} />
                             <span>Edit</span>
                           </button>
                           <button
                             type="button"
-                            className={`${styles.btn} ${styles.btnIconOnly}`}
-                            style={{ color: '#a12627' }}
+                            className={`${styles.btn} ${styles.btnDanger} ${styles.btnIconOnly}`}
                             aria-label={`Delete ${item.name}`}
                             onClick={() =>
                               void handleSaveContent({
@@ -3189,8 +3781,11 @@ export function AdminDashboardClient({
                   </Link>
                 </div>
               </div>
-              <div className={styles.tableWrap}>
-                <table className={`${styles.table} ${styles.blogTable}`}>
+              <div className={`${styles.tableWrap} ${styles.desktopOnlyTable}`}>
+                <table
+                  className={`${styles.table} ${styles.blogTable}`}
+                  style={{ minWidth: '840px' }}
+                >
                   <colgroup>
                     <col style={{ width: '38%' }} />
                     <col style={{ width: '16%' }} />
@@ -3221,18 +3816,18 @@ export function AdminDashboardClient({
                                 className={styles.thumbMd}
                               />
                             ) : null}
-                            <div>
+                            <div style={{ minWidth: 0 }}>
                               <div
                                 style={{
                                   fontWeight: 700,
-                                  color: '#0e1e16',
+                                  color: '#111c17',
                                   lineHeight: 1.35,
                                 }}
                               >
                                 {post.title}
                               </div>
                               <div
-                                className={styles.cardDesc}
+                                className={`${styles.cardDesc} ${styles.roomSummaryClamp}`}
                                 style={{ marginTop: '0.3rem', lineHeight: 1.45 }}
                               >
                                 {post.excerpt}
@@ -3257,7 +3852,7 @@ export function AdminDashboardClient({
                           {post.legacyAspxPath ? (
                             <div
                               className={styles.wrapMono}
-                              style={{ color: '#6b7a72', marginTop: '0.25rem' }}
+                              style={{ color: '#5e6d65', marginTop: '0.25rem' }}
                             >
                               {post.legacyAspxPath}
                             </div>
@@ -3276,13 +3871,12 @@ export function AdminDashboardClient({
                                 })
                               }
                             >
-                              <Pencil size={12} />
+                              <Pencil size={16} />
                               <span>Edit</span>
                             </button>
                             <button
                               type="button"
-                              className={`${styles.btn} ${styles.btnIconOnly}`}
-                              style={{ color: '#a12627' }}
+                              className={`${styles.btn} ${styles.btnDanger} ${styles.btnIconOnly}`}
                               aria-label={`Delete ${post.title}`}
                               onClick={() =>
                                 void handleSaveContent({
@@ -3291,7 +3885,7 @@ export function AdminDashboardClient({
                                 })
                               }
                             >
-                              <Trash2 size={13} />
+                              <Trash2 size={14} />
                             </button>
                             <Link
                               href={`/blog/${post.slug}`}
@@ -3306,107 +3900,286 @@ export function AdminDashboardClient({
                   </tbody>
                 </table>
               </div>
+
+              <div className={styles.mobileCardList}>
+                {blogPosts.map((post, idx) => (
+                  <div
+                    key={`mobile-${idx}-${post.slug}`}
+                    className={styles.mobileRoomCard}
+                  >
+                    <div className={styles.thumbRow} style={{ alignItems: 'flex-start' }}>
+                      {post.coverSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={post.coverSrc}
+                          alt={post.coverAlt || post.title}
+                          className={styles.thumbMd}
+                        />
+                      ) : null}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.95rem', lineHeight: 1.3 }}>
+                          {post.title}
+                        </div>
+                        <div className={styles.wrapMono} style={{ color: '#5e6d65', marginTop: '0.2rem' }}>
+                          /{post.slug}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={styles.cardDesc} style={{ margin: 0, lineHeight: 1.45 }}>
+                      {post.excerpt}
+                    </div>
+
+                    {post.tags.length > 0 ? (
+                      <div className={styles.menuBadges}>
+                        {post.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className={`${styles.badge} ${styles.badgeNeutral}`}
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    <div className={styles.rowActions} style={{ width: '100%' }}>
+                      <button
+                        type="button"
+                        className={styles.btn}
+                        style={{ flex: 1, justifyContent: 'center' }}
+                        onClick={() =>
+                          setContentModal({
+                            type: 'blog_post',
+                            index: idx,
+                            post,
+                          })
+                        }
+                      >
+                        <Pencil size={16} />
+                        <span>Edit</span>
+                      </button>
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className={styles.btn}
+                      >
+                        View
+                      </Link>
+                      <button
+                        type="button"
+                        className={`${styles.btn} ${styles.btnDanger} ${styles.btnIconOnly}`}
+                        aria-label={`Delete ${post.title}`}
+                        onClick={() =>
+                          void handleSaveContent({
+                            action: 'delete_blog_post',
+                            index: idx,
+                          })
+                        }
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </section>
           ) : null}
 
           {activeTab === 'users' ? (
-            <section className={styles.card}>
-              <div className={styles.cardHeader}>
-                <div>
-                  <h2 className={styles.cardTitle}>Admin Users &amp; Roles</h2>
-                  <p className={styles.cardDesc}>
-                    {users.length} accounts configured · active users can sign in with
-                    their Admin ID &amp; password
-                  </p>
+            <>
+              <section className={styles.card}>
+                <div className={styles.cardHeader}>
+                  <div>
+                    <h2 className={styles.cardTitle}>Role-Based Access Control (RBAC)</h2>
+                    <p className={styles.cardDesc}>
+                      Manage privileged admin accounts, assign roles, and safeguard
+                      administrative operations
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className={`${styles.btn} ${styles.btnPrimary}`}
+                    onClick={() => setUserModal({ mode: 'create' })}
+                  >
+                    <Plus size={15} />
+                    <span>Add New User</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className={`${styles.btn} ${styles.btnPrimary}`}
-                  onClick={() => setUserModal({ mode: 'create' })}
-                >
-                  <Plus size={15} />
-                  <span>Add User</span>
-                </button>
-              </div>
 
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Admin ID</th>
-                      <th>Full Name</th>
-                      <th>Email</th>
-                      <th>Role</th>
-                      <th>Status</th>
-                      <th>Updated</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {users.map((u) => (
-                      <tr key={u.id}>
-                        <td className={styles.mono} style={{ fontWeight: 700 }}>
-                          {u.username}
-                          {u.isPrimaryEnvUser ? (
-                            <span
-                              className={`${styles.badge} ${styles.badgeNeutral}`}
-                              style={{ marginLeft: '0.45rem' }}
-                            >
-                              Primary
-                            </span>
-                          ) : null}
-                        </td>
-                        <td style={{ fontWeight: 600 }}>{u.fullName}</td>
-                        <td>{u.email}</td>
-                        <td style={{ textTransform: 'capitalize' }}>
-                          <span className={`${styles.badge} ${styles.badgeNeutral}`}>
-                            {u.role.replace('_', ' ')}
+                <div className={styles.rbacGrid}>
+                  {(
+                    [
+                      {
+                        role: 'super_admin',
+                        code: 'SUPER ADMIN',
+                        badgeClass: styles.badgePurple,
+                        cardClass: styles.rbacCardRoot,
+                        title: 'Super Admin',
+                        desc: 'Full system access: Bookings & Enquiries, Cloudflare D1 telemetry, Estates, Venues, Dining, Blog CMS, and User Management.',
+                      },
+                      {
+                        role: 'manager',
+                        code: 'MANAGER',
+                        badgeClass: styles.badgeWarning,
+                        cardClass: styles.rbacCardManager,
+                        title: 'Operations Manager',
+                        desc: 'Estates & operations management: Bookings, Properties & Rooms, Event Venues, Dining Menu, and Journal publishing.',
+                      },
+                      {
+                        role: 'front_desk',
+                        code: 'FRONT DESK',
+                        badgeClass: styles.badgeSky,
+                        cardClass: styles.rbacCardFrontDesk,
+                        title: 'Front Desk',
+                        desc: 'Concierge & arrivals: Manage guest reservations, room availability, and dining menu lookup.',
+                      },
+                      {
+                        role: 'editor',
+                        code: 'EDITOR',
+                        badgeClass: styles.badgeSuccess,
+                        cardClass: styles.rbacCardEditor,
+                        title: 'Content Editor',
+                        desc: 'Editorial & catalog studio: Publish journal articles, update dining menu items, and manage venue descriptions.',
+                      },
+                    ] as const
+                  ).map((item) => {
+                    const count = users.filter(
+                      (u) => u.role === item.role && u.status === 'active'
+                    ).length;
+                    return (
+                      <div key={item.role} className={`${styles.rbacCard} ${item.cardClass}`}>
+                        <div className={styles.rbacCardHead}>
+                          <span className={`${styles.badge} ${item.badgeClass}`}>
+                            {item.code}
                           </span>
-                        </td>
-                        <td>
-                          <span
-                            className={`${styles.badge} ${
-                              u.status === 'active'
-                                ? styles.badgeSuccess
-                                : styles.badgeError
-                            }`}
-                          >
-                            <span className={styles.statusDot} />
-                            {u.status}
+                          <span className={styles.cardDesc} style={{ margin: 0 }}>
+                            {count} active
                           </span>
-                        </td>
-                        <td>{formatDate(u.updatedAt)}</td>
-                        <td>
-                          {u.isPrimaryEnvUser ? (
-                            <span className={styles.cardDesc}>Managed via env</span>
-                          ) : (
-                            <div className={styles.rowActions}>
-                              <button
-                                type="button"
-                                className={`${styles.btn} ${styles.btnCompact}`}
-                                onClick={() => setUserModal({ mode: 'edit', user: u })}
-                              >
-                                <Pencil size={12} />
-                                <span>Edit</span>
-                              </button>
-                              <button
-                                type="button"
-                                className={`${styles.btn} ${styles.btnIconOnly}`}
-                                style={{ color: '#a12627' }}
-                                aria-label={`Delete ${u.username}`}
-                                onClick={() => void handleDeleteUser(u.id)}
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            </div>
-                          )}
-                        </td>
+                        </div>
+                        <h3 className={styles.rbacCardTitle}>{item.title}</h3>
+                        <p className={styles.rbacCardDesc}>{item.desc}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className={styles.card}>
+                <div className={styles.cardHeader}>
+                  <div>
+                    <h2 className={styles.cardTitle}>System Users ({users.length})</h2>
+                    <p className={styles.cardDesc}>
+                      Logged in as <strong>{adminUsername}</strong> · Role:{' '}
+                      <span style={{ color: '#145235', fontWeight: 700 }}>
+                        {roleProfile.label}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+                    </thead>
+                    <tbody>
+                      {users.map((u) => {
+                        const isSelf = u.username === adminUsername;
+                        const roleBadgeClass =
+                          u.role === 'super_admin'
+                            ? styles.badgePurple
+                            : u.role === 'manager'
+                              ? styles.badgeWarning
+                              : u.role === 'front_desk'
+                                ? styles.badgeSky
+                                : styles.badgeSuccess;
+                        return (
+                          <tr key={u.id}>
+                            <td>
+                              <div className={styles.thumbRow}>
+                                <span className={styles.squareAvatar}>
+                                  {u.fullName.slice(0, 1).toUpperCase()}
+                                </span>
+                                <div>
+                                  <div style={{ fontWeight: 700 }}>
+                                    {u.fullName}{' '}
+                                    {isSelf ? (
+                                      <span style={{ color: '#145235', fontWeight: 600 }}>
+                                        (You)
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <div
+                                    className={styles.mono}
+                                    style={{ color: 'rgba(1, 28, 91, 0.55)', fontSize: '0.74rem' }}
+                                  >
+                                    {u.username}
+                                    {u.isPrimaryEnvUser ? ' · Primary' : ''}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className={styles.mono}>{u.email}</td>
+                            <td>
+                              <span
+                                className={`${styles.badge} ${roleBadgeClass}`}
+                                style={{ textTransform: 'uppercase' }}
+                              >
+                                {u.role.replace('_', ' ')}
+                              </span>
+                            </td>
+                            <td>
+                              <span
+                                className={`${styles.badge} ${
+                                  u.status === 'active'
+                                    ? styles.badgeSuccess
+                                    : styles.badgeError
+                                }`}
+                              >
+                                <span className={styles.statusDot} />
+                                {u.status}
+                              </span>
+                            </td>
+                            <td>{formatDate(u.updatedAt)}</td>
+                            <td>
+                              {u.isPrimaryEnvUser ? (
+                                <span className={styles.cardDesc}>Managed via env</span>
+                              ) : (
+                                <div className={styles.rowActions}>
+                                  <button
+                                    type="button"
+                                    className={`${styles.btn} ${styles.btnCompact}`}
+                                    onClick={() => setUserModal({ mode: 'edit', user: u })}
+                                  >
+                                    <Pencil size={16} />
+                                    <span>Edit</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={`${styles.btn} ${styles.btnDanger} ${styles.btnIconOnly}`}
+                                    aria-label={`Delete ${u.username}`}
+                                    onClick={() => void handleDeleteUser(u.id)}
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
           ) : null}
 
           {activeTab === 'system' ? (
@@ -3493,7 +4266,7 @@ export function AdminDashboardClient({
                         setContentModal({ type: 'social_links', socialLinks })
                       }
                     >
-                      <Pencil size={12} />
+                      <Pencil size={16} />
                       <span>Edit Links</span>
                     </button>
                   </div>

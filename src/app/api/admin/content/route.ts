@@ -7,6 +7,7 @@ import { getAdminSession } from '@/lib/admin-auth';
 import {
   applyOverridesToContent,
   loadCmsOverrides,
+  resolveCookieConfig,
   saveCmsOverrides,
   type BlogPostIndexItem,
 } from '@/lib/cms-overrides';
@@ -53,6 +54,40 @@ const diningVenueUpdateSchema = z.object({
     name: z.string().trim().min(1),
     description: z.string().trim().min(1),
     digitalMenuUrl: z.string().trim().optional(),
+    imageSrc: z.string().trim().optional(),
+  }),
+});
+
+const eventVenueUpdateSchema = z.object({
+  action: z.literal('update_event_venue'),
+  property: z.enum(['bodhgaya', 'dhanbad']),
+  venueId: z.string().trim().min(1),
+  data: z.object({
+    title: z.string().trim().min(1),
+    category: z.enum([
+      'wedding',
+      'banquet',
+      'conference',
+      'reception',
+      'dining',
+      'celebration',
+      'tour',
+    ]),
+    capacityLabel: z.string().trim().optional(),
+    description: z.string().trim().min(1),
+    verificationStatus: z.enum(['verified', 'placeholder', 'external-pending']),
+    imageSrc: z.string().trim().optional(),
+  }),
+});
+
+const experienceUpdateSchema = z.object({
+  action: z.literal('update_experience'),
+  property: z.enum(['bodhgaya', 'dhanbad']),
+  experienceId: z.string().trim().min(1),
+  data: z.object({
+    title: z.string().trim().min(1),
+    description: z.string().trim().min(1),
+    verificationStatus: z.enum(['verified', 'placeholder', 'external-pending']),
     imageSrc: z.string().trim().optional(),
   }),
 });
@@ -115,15 +150,32 @@ const socialLinksUpdateSchema = z.object({
   }),
 });
 
+const cookieConfigUpdateSchema = z.object({
+  action: z.literal('update_cookie_config'),
+  data: z.object({
+    bannerEnabled: z.boolean(),
+    bannerTitle: z.string().trim().min(1).max(120),
+    bannerMessage: z.string().trim().min(1).max(400),
+    cookieMaxAgeDays: z.number().int().min(1).max(365),
+    defaultAnalytics: z.boolean(),
+    defaultPersonalization: z.boolean(),
+    collectDeviceInfo: z.boolean(),
+    privacyPolicyUrl: z.string().trim().min(1).max(200),
+  }),
+});
+
 const contentMutationSchema = z.discriminatedUnion('action', [
   propertyUpdateSchema,
   roomUpdateSchema,
   diningVenueUpdateSchema,
+  eventVenueUpdateSchema,
+  experienceUpdateSchema,
   menuSaveSchema,
   menuDeleteSchema,
   blogSaveSchema,
   blogDeleteSchema,
   socialLinksUpdateSchema,
+  cookieConfigUpdateSchema,
 ]);
 
 export async function GET() {
@@ -138,6 +190,7 @@ export async function GET() {
     ok: true,
     backend,
     updatedAt: state.updatedAt,
+    cookieConfig: resolveCookieConfig(state.cookieConfig),
     ...merged,
   });
 }
@@ -202,6 +255,24 @@ export async function PUT(request: Request) {
       name: input.data.name,
       description: input.data.description,
       digitalMenuUrl: input.data.digitalMenuUrl || undefined,
+      imageSrc: input.data.imageSrc || undefined,
+    };
+  } else if (input.action === 'update_event_venue') {
+    state.eventVenues = state.eventVenues ?? {};
+    state.eventVenues[`${input.property}:${input.venueId}`] = {
+      title: input.data.title,
+      category: input.data.category,
+      capacityLabel: input.data.capacityLabel || undefined,
+      description: input.data.description,
+      verificationStatus: input.data.verificationStatus,
+      imageSrc: input.data.imageSrc || undefined,
+    };
+  } else if (input.action === 'update_experience') {
+    state.experiences = state.experiences ?? {};
+    state.experiences[`${input.property}:${input.experienceId}`] = {
+      title: input.data.title,
+      description: input.data.description,
+      verificationStatus: input.data.verificationStatus,
       imageSrc: input.data.imageSrc || undefined,
     };
   } else if (input.action === 'save_menu_item') {
@@ -281,6 +352,12 @@ export async function PUT(request: Request) {
       twitter: input.data.twitter,
       linkedin: input.data.linkedin,
     };
+  } else if (input.action === 'update_cookie_config') {
+    const prevVersion = state.cookieConfig?.version ?? 1;
+    state.cookieConfig = {
+      ...input.data,
+      version: prevVersion + 1,
+    };
   }
 
   const saved = await saveCmsOverrides(state);
@@ -296,6 +373,7 @@ export async function PUT(request: Request) {
     ok: true,
     backend: saved.backend,
     updatedAt: new Date().toISOString(),
+    cookieConfig: resolveCookieConfig(state.cookieConfig),
     ...merged,
   });
 }

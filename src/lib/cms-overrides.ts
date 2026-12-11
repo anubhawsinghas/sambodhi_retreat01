@@ -4,7 +4,21 @@ import { BRAND } from '@/data/brand';
 import { LIVE_MENU_ITEMS, type LiveMenuItem } from '@/data/dining/live-menu';
 import { BODHGAYA_PROPERTY } from '@/data/properties/bodhgaya';
 import { DHANBAD_PROPERTY } from '@/data/properties/dhanbad';
-import type { Property, PropertySlug, Room, VerificationStatus } from '@/types/content';
+import {
+  DEFAULT_COOKIE_CONFIG,
+  resolveCookieConfig,
+  type CookieConfig,
+} from '@/lib/cookie-config';
+import type {
+  EventVenue,
+  Experience,
+  Property,
+  PropertySlug,
+  Room,
+  VerificationStatus,
+} from '@/types/content';
+
+export { DEFAULT_COOKIE_CONFIG, resolveCookieConfig, type CookieConfig };
 
 export type BlogPostIndexItem = {
   slug: string;
@@ -48,6 +62,22 @@ export interface DiningVenueOverride {
   imageSrc?: string;
 }
 
+export interface EventVenueOverride {
+  title?: string;
+  category?: EventVenue['category'];
+  capacityLabel?: string;
+  description?: string;
+  verificationStatus?: VerificationStatus;
+  imageSrc?: string;
+}
+
+export interface ExperienceOverride {
+  title?: string;
+  description?: string;
+  verificationStatus?: VerificationStatus;
+  imageSrc?: string;
+}
+
 export type SocialLinksMap = {
   instagram: string;
   facebook: string;
@@ -59,9 +89,12 @@ export interface CmsOverridesState {
   properties: Partial<Record<PropertySlug, PropertyOverride>>;
   rooms: Record<string, RoomOverride>;
   diningVenues: Record<string, DiningVenueOverride>;
+  eventVenues: Record<string, EventVenueOverride>;
+  experiences: Record<string, ExperienceOverride>;
   menuItems: LiveMenuItem[] | null;
   blogPosts: BlogPostIndexItem[] | null;
   socialLinks: Partial<SocialLinksMap> | null;
+  cookieConfig: Partial<CookieConfig> | null;
   updatedAt: string | null;
 }
 
@@ -72,9 +105,12 @@ function emptyOverrides(): CmsOverridesState {
     properties: {},
     rooms: {},
     diningVenues: {},
+    eventVenues: {},
+    experiences: {},
     menuItems: null,
     blogPosts: null,
     socialLinks: null,
+    cookieConfig: null,
     updatedAt: null,
   };
 }
@@ -344,6 +380,48 @@ export function applyOverridesToContent(state: CmsOverridesState): {
                 ...venue.images.slice(1),
               ]
             : venue.images,
+        };
+      }),
+      eventVenues: prop.eventVenues.map((venue): EventVenue => {
+        const venueOverride = state.eventVenues?.[`${prop.slug}:${venue.id}`];
+        if (!venueOverride) return venue;
+        return {
+          ...venue,
+          title: venueOverride.title ?? venue.title,
+          category: venueOverride.category ?? venue.category,
+          capacityLabel: venueOverride.capacityLabel ?? venue.capacityLabel,
+          description: venueOverride.description ?? venue.description,
+          verificationStatus:
+            venueOverride.verificationStatus ?? venue.verificationStatus,
+          image: venueOverride.imageSrc
+            ? {
+                ...(venue.image ?? {
+                  alt: venueOverride.title ?? venue.title,
+                  verificationStatus: 'verified' as const,
+                }),
+                src: venueOverride.imageSrc,
+              }
+            : venue.image,
+        };
+      }),
+      experiences: prop.experiences.map((exp): Experience => {
+        const expOverride = state.experiences?.[`${prop.slug}:${exp.id}`];
+        if (!expOverride) return exp;
+        return {
+          ...exp,
+          title: expOverride.title ?? exp.title,
+          description: expOverride.description ?? exp.description,
+          verificationStatus:
+            expOverride.verificationStatus ?? exp.verificationStatus,
+          image: expOverride.imageSrc
+            ? {
+                ...(exp.image ?? {
+                  alt: expOverride.title ?? exp.title,
+                  verificationStatus: 'verified' as const,
+                }),
+                src: expOverride.imageSrc,
+              }
+            : exp.image,
         };
       }),
     };

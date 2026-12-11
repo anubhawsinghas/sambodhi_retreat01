@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Cookie, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ConsentChoice, VisitorConsentPayload } from '@/lib/booking-types';
+import { DEFAULT_COOKIE_CONFIG, type CookieConfig } from '@/lib/cookie-config';
 import styles from './CookieConsentBanner.module.css';
 
 const STORAGE_KEY = 'sambodhi_cookie_consent_v1';
@@ -14,6 +15,7 @@ interface StoredConsent {
   analyticsEnabled: boolean;
   personalizationEnabled: boolean;
   preferredProperty: 'bodhgaya' | 'dhanbad' | null;
+  configVersion?: number;
   updatedAt: string;
 }
 
@@ -35,7 +37,7 @@ function getDeviceType(width: number): 'mobile' | 'tablet' | 'desktop' {
   return 'desktop';
 }
 
-function applySiteOptimizations(consent: StoredConsent) {
+function applySiteOptimizations(consent: StoredConsent, config: CookieConfig) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
 
@@ -70,39 +72,131 @@ function applySiteOptimizations(consent: StoredConsent) {
     root.removeAttribute('data-reduced-motion');
   }
 
-  // Persist lightweight preference cookie for SSR/edge awareness
+  // Persist lightweight preference cookie for SSR/edge awareness using admin-configured Max-Age
+  const maxAgeSeconds = Math.max(1, config.cookieMaxAgeDays) * 86400;
   document.cookie = `sambodhi_prefs=${encodeURIComponent(
     JSON.stringify({
       c: consent.choice,
       p: consent.preferredProperty,
       a: consent.analyticsEnabled ? 1 : 0,
+      v: config.version,
     })
-  )}; Path=/; Max-Age=${60 * 60 * 24 * 180}; SameSite=Lax`;
+  )}; Path=/; Max-Age=${maxAgeSeconds}; SameSite=Lax`;
+}
+
+function buildDeviceTelemetryPayload(
+  choice: ConsentChoice,
+  analytics: boolean,
+  personalization: boolean,
+  resolvedProperty: 'bodhgaya' | 'dhanbad' | null,
+  collectDeviceInfo: boolean,
+  pathname: string | null
+): VisitorConsentPayload {
+  const nav = navigator as Navigator & { connection?: NetworkInfoLike };
+  const width = window.innerWidth;
+  const shareDevice = analytics && collectDeviceInfo;
+  return {
+    consentChoice: choice,
+    analyticsEnabled: analytics,
+    personalizationEnabled: personalization,
+    preferredProperty: personalization ? resolvedProperty : null,
+    deviceType: shareDevice ? getDeviceType(width) : undefined,
+    viewportWidth: shareDevice ? width : undefined,
+    connectionType: shareDevice ? nav.connection?.effectiveType : undefined,
+    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    timezone: shareDevice
+      ? Intl.DateTimeFormat().resolvedOptions().timeZone
+      : undefined,
+    landingPath: shareDevice ? pathname || '/' : undefined,
+  };
 }
 
 export function CookieConsentBanner() {
   const pathname = usePathname();
+  const [config, setConfig] = useState<CookieConfig>(DEFAULT_COOKIE_CONFIG);
   const [isVisible, setIsVisible] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
-  const [personalizationEnabled, setPersonalizationEnabled] = useState(true);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(
+    DEFAULT_COOKIE_CONFIG.defaultAnalytics
+  );
+  const [personalizationEnabled, setPersonalizationEnabled] = useState(
+    DEFAULT_COOKIE_CONFIG.defaultPersonalization
+  );
   const [preferredProperty, setPreferredProperty] = useState<
     'bodhgaya' | 'dhanbad' | 'auto'
   >('auto');
 
   useEffect(() => {
     if (pathname?.startsWith('/admin')) return;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as StoredConsent;
-        applySiteOptimizations(parsed);
-        return;
+    let active = true;
+
+    const syncBannerAndCookies = async () => {
+      let liveConfig = DEFAULT_COOKIE_CONFIG;
+      try {
+        const res = await fetch('/api/cookie-config', { cache: 'no-store' });
+        const payload = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          config?: CookieConfig;
+        } | null;
+        if (res.ok && payload?.ok && payload.config) {
+          liveConfig = payload.config;
+        }
+      } catch {
+        // Fallback to default cookie config
       }
-    } catch {
-      // Ignore storage errors and show consent prompt
-    }
-    setIsVisible(true);
+      if (!active) return;
+
+      setConfig(liveConfig);
+      setAnalyticsEnabled(liveConfig.defaultAnalytics);
+      setPersonalizationEnabled(liveConfig.defaultPersonalization);
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as StoredConsent;
+          applySiteOptimizations(parsed, liveConfig);
+
+          // Dynamically update stored cookie & sync device telemetry when admin bumps cookie config version
+          if (parsed.configVersion !== liveConfig.version) {
+            const updatedRecord: StoredConsent = {
+              ...parsed,
+              configVersion: liveConfig.version,
+              updatedAt: new Date().toISOString(),
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedRecord));
+
+            if (parsed.analyticsEnabled && liveConfig.collectDeviceInfo) {
+              const telemetryPayload = buildDeviceTelemetryPayload(
+                parsed.choice,
+                parsed.analyticsEnabled,
+                parsed.personalizationEnabled,
+                parsed.preferredProperty,
+                liveConfig.collectDeviceInfo,
+                pathname
+              );
+              void fetch('/api/telemetry/consent', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(telemetryPayload),
+                keepalive: true,
+              }).catch(() => {});
+            }
+          }
+          return;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+
+      if (liveConfig.bannerEnabled) {
+        setIsVisible(true);
+      }
+    };
+
+    void syncBannerAndCookies();
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   if (!isVisible || pathname?.startsWith('/admin')) {
@@ -124,6 +218,7 @@ export function CookieConsentBanner() {
       analyticsEnabled: analytics,
       personalizationEnabled: personalization,
       preferredProperty: resolvedProperty,
+      configVersion: config.version,
       updatedAt: new Date().toISOString(),
     };
 
@@ -133,26 +228,18 @@ export function CookieConsentBanner() {
       // Ignore storage quota issues
     }
 
-    applySiteOptimizations(record);
+    applySiteOptimizations(record, config);
     setIsVisible(false);
 
     // Send anonymized device/preference telemetry to Cloudflare D1
-    const nav = navigator as Navigator & { connection?: NetworkInfoLike };
-    const width = window.innerWidth;
-    const payload: VisitorConsentPayload = {
-      consentChoice: choice,
-      analyticsEnabled: analytics,
-      personalizationEnabled: personalization,
-      preferredProperty: personalization ? resolvedProperty : null,
-      deviceType: analytics ? getDeviceType(width) : undefined,
-      viewportWidth: analytics ? width : undefined,
-      connectionType: analytics ? nav.connection?.effectiveType : undefined,
-      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      timezone: analytics
-        ? Intl.DateTimeFormat().resolvedOptions().timeZone
-        : undefined,
-      landingPath: analytics ? pathname || '/' : undefined,
-    };
+    const payload = buildDeviceTelemetryPayload(
+      choice,
+      analytics,
+      personalization,
+      resolvedProperty,
+      config.collectDeviceInfo,
+      pathname
+    );
 
     try {
       await fetch('/api/telemetry/consent', {
@@ -175,14 +262,13 @@ export function CookieConsentBanner() {
       <div className={styles.header}>
         <div className={styles.titleRow}>
           <Cookie size={18} />
-          <h2 className={styles.title}>Cookies &amp; Experience</h2>
+          <h2 className={styles.title}>{config.bannerTitle}</h2>
         </div>
       </div>
 
       <p className={styles.description}>
-        We use essential cookies for booking reliability and optional telemetry to
-        optimize page speed, media loading, and your preferred Sambodhi destination.{' '}
-        <Link href="/privacy-policy">Privacy Policy</Link>
+        {config.bannerMessage}{' '}
+        <Link href={config.privacyPolicyUrl}>Privacy Policy</Link>
       </p>
 
       {showCustomize ? (

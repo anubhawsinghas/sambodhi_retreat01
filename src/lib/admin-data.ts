@@ -9,7 +9,9 @@ import { listPublicAdminUsers, type PublicAdminUser } from '@/lib/admin-users';
 import {
   applyOverridesToContent,
   loadCmsOverrides,
+  resolveCookieConfig,
   type BlogPostIndexItem,
+  type CookieConfig,
   type SocialLinksMap,
 } from '@/lib/cms-overrides';
 import type {
@@ -58,6 +60,7 @@ export interface AdminDashboardData {
   cmsBackend: 'd1-binding' | 'd1-rest' | 'local-file';
   cmsUpdatedAt: string | null;
   socialLinks: SocialLinksMap;
+  cookieConfig: CookieConfig;
   legalRoutes: typeof BRAND.legalRoutes;
   initialBookings: AdminBookingRecord[];
   initialEnquiries: AdminEnquiryRecord[];
@@ -231,6 +234,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     cmsBackend: cmsResult.backend,
     cmsUpdatedAt: cmsResult.state.updatedAt,
     socialLinks,
+    cookieConfig: resolveCookieConfig(cmsResult.state.cookieConfig),
     legalRoutes: BRAND.legalRoutes,
     initialBookings,
     initialEnquiries,

@@ -4,13 +4,23 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Save, Upload, X } from 'lucide-react';
 import type { LiveMenuCategoryGroup, LiveMenuItem } from '@/data/dining/live-menu';
 import type { BlogPostIndexItem, SocialLinksMap } from '@/lib/cms-overrides';
-import type { DiningVenue, Property, PropertySlug, Room, VerificationStatus } from '@/types/content';
+import type {
+  DiningVenue,
+  EventVenue,
+  Experience,
+  Property,
+  PropertySlug,
+  Room,
+  VerificationStatus,
+} from '@/types/content';
 import styles from './AdminDashboard.module.css';
 
 export type ContentModalState =
   | { type: 'property'; property: Property }
   | { type: 'room'; propertySlug: PropertySlug; room: Room }
   | { type: 'dining_venue'; propertySlug: PropertySlug; venue: DiningVenue }
+  | { type: 'event_venue'; propertySlug: PropertySlug; venue: EventVenue }
+  | { type: 'experience'; propertySlug: PropertySlug; experience: Experience }
   | { type: 'menu_item'; index: number; item: LiveMenuItem }
   | { type: 'blog_post'; index: number; post: BlogPostIndexItem }
   | { type: 'social_links'; socialLinks: SocialLinksMap }
@@ -105,6 +115,28 @@ export function AdminContentModals({
           <SocialLinksEditForm
             key="social-links"
             socialLinks={modal.socialLinks}
+            isSaving={isSaving}
+            onClose={onClose}
+            onSave={onSave}
+          />
+        ) : null}
+
+        {modal.type === 'event_venue' ? (
+          <EventVenueEditForm
+            key={`event-venue-${modal.propertySlug}-${modal.venue.id}`}
+            propertySlug={modal.propertySlug}
+            venue={modal.venue}
+            isSaving={isSaving}
+            onClose={onClose}
+            onSave={onSave}
+          />
+        ) : null}
+
+        {modal.type === 'experience' ? (
+          <ExperienceEditForm
+            key={`experience-${modal.propertySlug}-${modal.experience.id}`}
+            propertySlug={modal.propertySlug}
+            experience={modal.experience}
             isSaving={isSaving}
             onClose={onClose}
             onSave={onSave}
@@ -224,7 +256,7 @@ function ImageUploadField({
               />
             </label>
             {uploadError ? (
-              <span style={{ fontSize: '0.75rem', color: '#a12627' }}>
+              <span style={{ fontSize: '0.75rem', color: '#dc2626', fontWeight: 600 }}>
                 {uploadError}
               </span>
             ) : (
@@ -991,6 +1023,234 @@ function SocialLinksEditForm({
         >
           <Save size={15} />
           <span>{isSaving ? 'Saving…' : 'Save Social Links'}</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function EventVenueEditForm({
+  propertySlug,
+  venue,
+  isSaving,
+  onClose,
+  onSave,
+}: {
+  propertySlug: PropertySlug;
+  venue: EventVenue;
+  isSaving: boolean;
+  onClose: () => void;
+  onSave: (payload: Record<string, unknown>) => Promise<void>;
+}) {
+  const [title, setTitle] = useState(venue.title);
+  const [category, setCategory] = useState<EventVenue['category']>(venue.category);
+  const [capacityLabel, setCapacityLabel] = useState(venue.capacityLabel || '');
+  const [description, setDescription] = useState(venue.description);
+  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>(
+    venue.verificationStatus
+  );
+  const [imageSrc, setImageSrc] = useState(venue.image?.src || '');
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void onSave({
+      action: 'update_event_venue',
+      property: propertySlug,
+      venueId: venue.id,
+      data: {
+        title,
+        category,
+        capacityLabel,
+        description,
+        verificationStatus,
+        imageSrc,
+      },
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className={styles.loginForm}>
+      <ModalHeader
+        title={`Edit ${venue.title}`}
+        subtitle={`${propertySlug} · Event Venue`}
+        onClose={onClose}
+      />
+      <ImageUploadField
+        label="Venue Cover Image"
+        folder="properties"
+        value={imageSrc}
+        onChange={setImageSrc}
+      />
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel}>Venue Title</label>
+        <input
+          type="text"
+          className={styles.input}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+      </div>
+      <div className={styles.twoCol}>
+        <div className={styles.fieldGroup}>
+          <label className={styles.fieldLabel}>Category</label>
+          <select
+            className={styles.select}
+            value={category}
+            onChange={(e) => setCategory(e.target.value as EventVenue['category'])}
+          >
+            <option value="wedding">Wedding</option>
+            <option value="banquet">Banquet</option>
+            <option value="conference">Conference</option>
+            <option value="reception">Reception</option>
+            <option value="dining">Dining</option>
+            <option value="celebration">Celebration</option>
+            <option value="tour">Tour</option>
+          </select>
+        </div>
+        <div className={styles.fieldGroup}>
+          <label className={styles.fieldLabel}>Capacity Label</label>
+          <input
+            type="text"
+            className={styles.input}
+            value={capacityLabel}
+            onChange={(e) => setCapacityLabel(e.target.value)}
+            placeholder="e.g. Up to 350 guests"
+          />
+        </div>
+      </div>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel}>Verification Status</label>
+        <select
+          className={styles.select}
+          value={verificationStatus}
+          onChange={(e) => setVerificationStatus(e.target.value as VerificationStatus)}
+        >
+          <option value="verified">verified</option>
+          <option value="placeholder">placeholder</option>
+          <option value="external-pending">external-pending</option>
+        </select>
+      </div>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel}>Description</label>
+        <textarea
+          rows={3}
+          className={styles.input}
+          style={{ resize: 'vertical' }}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          required
+        />
+      </div>
+      <div className={styles.toolbar} style={{ marginBottom: 0 }}>
+        <button type="button" className={styles.btn} onClick={onClose}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className={`${styles.btn} ${styles.btnPrimary}`}
+          disabled={isSaving}
+        >
+          <Save size={15} />
+          <span>{isSaving ? 'Saving…' : 'Save Venue'}</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ExperienceEditForm({
+  propertySlug,
+  experience,
+  isSaving,
+  onClose,
+  onSave,
+}: {
+  propertySlug: PropertySlug;
+  experience: Experience;
+  isSaving: boolean;
+  onClose: () => void;
+  onSave: (payload: Record<string, unknown>) => Promise<void>;
+}) {
+  const [title, setTitle] = useState(experience.title);
+  const [description, setDescription] = useState(experience.description);
+  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>(
+    experience.verificationStatus
+  );
+  const [imageSrc, setImageSrc] = useState(experience.image?.src || '');
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void onSave({
+      action: 'update_experience',
+      property: propertySlug,
+      experienceId: experience.id,
+      data: {
+        title,
+        description,
+        verificationStatus,
+        imageSrc,
+      },
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className={styles.loginForm}>
+      <ModalHeader
+        title={`Edit ${experience.title}`}
+        subtitle={`${propertySlug} · Experience`}
+        onClose={onClose}
+      />
+      <ImageUploadField
+        label="Experience Image"
+        folder="properties"
+        value={imageSrc}
+        onChange={setImageSrc}
+      />
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel}>Title</label>
+        <input
+          type="text"
+          className={styles.input}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+      </div>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel}>Verification Status</label>
+        <select
+          className={styles.select}
+          value={verificationStatus}
+          onChange={(e) => setVerificationStatus(e.target.value as VerificationStatus)}
+        >
+          <option value="verified">verified</option>
+          <option value="placeholder">placeholder</option>
+          <option value="external-pending">external-pending</option>
+        </select>
+      </div>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel}>Description</label>
+        <textarea
+          rows={3}
+          className={styles.input}
+          style={{ resize: 'vertical' }}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          required
+        />
+      </div>
+      <div className={styles.toolbar} style={{ marginBottom: 0 }}>
+        <button type="button" className={styles.btn} onClick={onClose}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className={`${styles.btn} ${styles.btnPrimary}`}
+          disabled={isSaving}
+        >
+          <Save size={15} />
+          <span>{isSaving ? 'Saving…' : 'Save Experience'}</span>
         </button>
       </div>
     </form>
